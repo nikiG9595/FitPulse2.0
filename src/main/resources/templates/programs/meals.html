@@ -9,10 +9,6 @@
         <div><span class="eyebrow">[[#{ui.eat.with.purpose}]]</span><h1>[[#{nav.meals}]]</h1></div>
         <a class="btn btn-outline-dark fp-desktop-label" th:href="@{/meal-plans/my}">[[#{ui.my.meal.plans}]] <span aria-hidden="true">↗</span></a>
     </header>
-    <div class="fp-mobile-only fp-goal-shortcuts" id="meal-plan-catalog" th:aria-label="#{ui.goal}">
-        <a th:href="@{/meal-plans(goal='FAT_LOSS')}" th:classappend="${goal != null and goal.name() == 'FAT_LOSS'} ? 'is-selected'" th:attr="aria-current=${goal != null and goal.name() == 'FAT_LOSS'} ? 'true' : null">[[#{mobile.fat.loss}]]</a>
-        <a th:href="@{/meal-plans(goal='MUSCLE')}" th:classappend="${goal != null and goal.name() == 'MUSCLE'} ? 'is-selected'" th:attr="aria-current=${goal != null and goal.name() == 'MUSCLE'} ? 'true' : null">[[#{mobile.muscle}]]</a>
-    </div>
     <section class="meal-catalog-personalization" aria-labelledby="meal-catalog-personalization-title">
         <svg th:replace="~{fragments/icons :: icon('target')}"></svg>
         <div>

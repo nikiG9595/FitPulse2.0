@@ -1,0 +1,456 @@
+# Български имена и синоними за храни от USDA SR Legacy.
+# Формат: NDB номер|българско име|синоними (със запетая)|точното английско описание в USDA (за проверка)
+# tools/UsdaFoodImport.java спира, ако описанието не съвпада с това в свалените данни.
+
+# Млечни продукти и яйца
+1077|Прясно мляко 3,25%|мляко, пълномаслено мляко, прясно мляко|Milk, whole, 3.25% milkfat, with added vitamin D
+1079|Прясно мляко 2%|мляко 2%, полуобезмаслено мляко|Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D
+1082|Прясно мляко 1%|мляко 1%, нискомаслено мляко|Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D
+1085|Обезмаслено мляко|мляко 0%, прясно мляко 0,1%|Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)
+1102|Шоколадово мляко|какаово мляко|Milk, chocolate, fluid, commercial, whole, with added vitamin A and vitamin D
+1106|Козе мляко|мляко от коза|Milk, goat, fluid, with added vitamin D
+1109|Овче мляко|мляко от овца|Milk, sheep, fluid
+1230|Мътеница|бътермилк, айрян|Milk, buttermilk, fluid, whole
+1116|Кисело мляко 3,6%|кисело мляко, пълномаслено кисело мляко, йогурт|Yogurt, plain, whole milk
+1117|Кисело мляко 2%|нискомаслено кисело мляко|Yogurt, plain, low fat
+1118|Кисело мляко 0%|обезмаслено кисело мляко|Yogurt, plain, skim milk
+1293|Гръцко кисело мляко|гръцки йогурт, цедено кисело мляко|Yogurt, Greek, plain, whole milk
+1287|Гръцко кисело мляко 2%|гръцки йогурт 2%|Yogurt, Greek, plain, lowfat
+1256|Гръцко кисело мляко 0%|гръцки йогурт 0%, скир|Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)
+1289|Кефир|кефир нискомаслен|Kefir, lowfat, plain, LIFEWAY
+1019|Сирене фета|бяло сирене, саламурено сирене, краве сирене, овче сирене|Cheese, feta
+1012|Извара|котидж, cottage cheese, извара пълномаслена|Cheese, cottage, creamed, large or small curd
+1017|Крема сирене|филаделфия, крем сирене|Cheese, cream
+1026|Моцарела|моцарела прясна|Cheese, mozzarella, whole milk
+1028|Моцарела полуобезмаслена|моцарела лека|Cheese, mozzarella, part skim milk
+1033|Пармезан|пармиджано|Cheese, parmesan, hard
+1032|Пармезан настърган|настърган пармезан|Cheese, parmesan, grated
+1036|Рикота|рикота пълномаслена|Cheese, ricotta, whole milk
+1022|Гауда|сирене гауда|Cheese, gouda
+1018|Едам|сирене едам|Cheese, edam
+1040|Ементал|швейцарско сирене, ементалер|Cheese, swiss
+1004|Синьо сирене|рокфор, горгонзола|Cheese, blue
+1006|Бри|сирене бри, камамбер|Cheese, brie
+1035|Проволоне|сирене проволоне|Cheese, provolone
+1157|Козе сирене|сирене от козе мляко|Cheese, goat, semisoft type
+1001|Масло|краве масло, масло солено|Butter, salted
+1145|Безсолно масло|краве масло безсолно|Butter, without salt
+1003|Масло гхи|гхи, пречистено масло|Butter oil, anhydrous
+1053|Сметана за разбиване|течна сметана, сметана 35%|Cream, fluid, heavy whipping
+1056|Заквасена сметана|кисела сметана|Cream, sour, cultured
+1123|Яйце|яйца, кокошо яйце, сурово яйце|Egg, whole, raw, fresh
+1124|Белтък|белтъци, яйчен белтък|Egg, white, raw, fresh
+1125|Жълтък|жълтъци, яйчен жълтък|Egg, yolk, raw, fresh
+1130|Омлет|омлет от яйца|Egg, whole, cooked, omelet
+1131|Поширано яйце|яйце поширано, варено яйце без черупка|Egg, whole, cooked, poached
+1132|Бъркани яйца|бъркани яйца, яйца на очи бъркани|Egg, whole, cooked, scrambled
+1140|Пъдпъдъчи яйца|пъдпъдъчо яйце|Egg, quail, whole, fresh, raw
+1095|Кондензирано мляко|сгъстено мляко подсладено|Milk, canned, condensed, sweetened
+
+# Месо
+5062|Пилешко филе|пилешки гърди, пилешко бяло месо, пилешки гърди сурови|Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw
+5064|Пилешко филе печено|печени пилешки гърди, пилешко филе на скара|Chicken, broilers or fryers, breast, meat only, cooked, roasted
+5096|Пилешки бут без кожа|пилешко бутче, пилешки бутчета|Chicken, broilers or fryers, dark meat, thigh, meat only, raw
+5098|Пилешки бут печен|печено пилешко бутче|Chicken, broilers or fryers, thigh, meat only, cooked, roasted
+5103|Пилешки крилца печени|крилца, пилешки крила|Chicken, broilers or fryers, wing, meat and skin, cooked, roasted
+5069|Пилешки долен бут печен|пилешко подбедрие|Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted
+5009|Печено пиле|пиле с кожа печено, грил пиле|Chicken, broilers or fryers, meat and skin, cooked, roasted
+5332|Пилешка кайма|кайма пилешка|Chicken, ground, raw
+5027|Пилешки дробчета|пилешки черен дроб|Chicken, liver, all classes, raw
+5025|Пилешки сърца|пилешко сърце|Chicken, heart, all classes, raw
+5219|Пуешко филе|пуешки гърди|Turkey, whole, breast, meat only, raw
+5220|Пуешко филе печено|печени пуешки гърди|Turkey, whole, breast, meat only, cooked, roasted
+5305|Пуешка кайма|кайма пуешка|Turkey, Ground, raw
+5141|Патешко месо|патица|Duck, domesticated, meat only, raw
+23572|Телешка кайма 20% мазнина|телешка кайма, говежда кайма|Beef, ground, 80% lean meat / 20% fat, raw
+23567|Телешка кайма 15% мазнина|постна телешка кайма|Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)
+23573|Телешки бургер печен|телешка пържола кайма, бургер кюфте|Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled
+23363|Телешко месо постно|телешки бут, телешко, говеждо месо|Beef, round, eye of round steak, boneless, separable lean only, trimmed to 0" fat, all grades, raw
+13917|Телешко бонфиле|бонфиле, филе миньон|Beef, tenderloin, steak, separable lean and fat, trimmed to 1/8" fat, all grades, raw
+13454|Телешки стек на скара|стек, говежди стек|Beef, top sirloin, steak, separable lean only, trimmed to 0" fat, all grades, cooked, broiled
+13236|Ти-боун стек|t-bone, стек с кост|Beef, short loin, t-bone steak, bone-in, separable lean only, trimmed to 1/8" fat, choice, cooked, grilled
+13148|Телешки ребра задушени|говежди ребра|Beef, rib, shortribs, separable lean and fat, choice, cooked, braised
+13325|Телешки черен дроб|дроб телешки|Beef, variety meats and by-products, liver, raw
+17142|Телешка кайма от теле|кайма от теле|Veal, ground, raw
+10219|Свинска кайма|кайма свинска|Pork, fresh, ground, raw
+10060|Свинско бонфиле|свинско филе, свинско бонфиле сурово|Pork, fresh, loin, tenderloin, separable lean only, raw
+10061|Свинско бонфиле печено|печено свинско филе|Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted
+10040|Свински котлет|свинска пържола, котлет|Pork, fresh, loin, center loin (chops), bone-in, separable lean only, raw
+10023|Свинско печено|печено свинско|Pork, fresh, loin, whole, separable lean and fat, cooked, roasted
+10070|Свинска плешка|плешка, свинско месо|Pork, fresh, shoulder, whole, separable lean and fat, raw
+10080|Свински врат|вратна пържола, свинска вратна пържола|Pork, fresh, shoulder, (Boston butt), blade (steaks), separable lean and fat, raw
+10940|Свински ребра печени|свински ребърца, ребра|Pork, fresh, spareribs, separable lean and fat, cooked, roasted
+10005|Свинска гърда|гърди свински, сланина прясна|Pork, fresh, belly, raw
+10123|Бекон|бекон суров|Pork, cured, bacon, unprepared
+10136|Шунка печена|бут шунка|Pork, cured, ham, boneless, regular (approximately 11% fat), roasted
+17224|Агнешка кайма|кайма агнешка|Lamb, ground, raw
+17016|Агнешко печено|агнешки бут печен, агнешко|Lamb, leg, shank half, separable lean and fat, trimmed to 1/4" fat, choice, cooked, roasted
+17177|Заешко месо|заек|Game meat, rabbit, domesticated, composite of cuts, raw
+
+# Колбаси и деликатеси
+7029|Шунка|шунка нарязана, варена шунка|Ham, sliced, regular (approximately 11% fat)
+7028|Шунка постна|постна шунка|Ham, sliced, pre-packaged, deli meat (96%fat free, water added)
+7081|Пуешко филе нарязано|пуешка шунка, пуешко пушено филе|Turkey breast, sliced, prepackaged
+7961|Пилешко филе нарязано|пилешка шунка|Chicken breast, deli, rotisserie seasoned, sliced, prepackaged
+7071|Салам суров|сушен салам, сух салам|Salami, dry or hard, pork
+7926|Италиански салам|салам милано|Salami, Italian, pork
+7008|Варен салам|салам, болоня, хамбургски салам|Bologna, beef and pork
+7057|Пеперони|салам пеперони|Pepperoni, beef and pork, sliced
+7075|Наденица пушена|пушена наденица|Sausage, smoked link sausage, pork and beef
+7089|Наденица|свинска наденица|Sausage, Italian, pork, mild, cooked, pan-fried
+7968|Кренвирши на скара|колбас на скара, полска наденица|Kielbasa, fully cooked, grilled
+7022|Кренвирш|кренвирши, виенски кренвирш|Frankfurter, beef, unheated
+7053|Пастет|пастет от пилешки дроб, пастет пилешки|Pate, chicken liver, canned
+7908|Месо консерва|лаанчън мийт, спам|Luncheon meat, pork with ham, minced, canned, includes Spam (Hormel)
+
+# Риба и морски дарове
+15236|Сьомга|сьомга филе|Fish, salmon, Atlantic, farmed, raw
+15237|Сьомга печена|сьомга на скара|Fish, salmon, Atlantic, farmed, cooked, dry heat
+15077|Пушена сьомга|сьомга пушена|Fish, salmon, chinook, smoked
+15121|Риба тон в собствен сос|риба тон консерва, тон|Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)
+15119|Риба тон в олио|тон в олио|Fish, tuna, light, canned in oil, drained solids
+15127|Риба тон прясна|тон стек|Fish, tuna, fresh, yellowfin, raw
+15046|Скумрия|скумрия прясна|Fish, mackerel, Atlantic, raw
+15047|Скумрия печена|скумрия на скара|Fish, mackerel, Atlantic, cooked, dry heat
+15240|Пъстърва|пъстърва филе|Fish, trout, rainbow, farmed, raw
+15241|Пъстърва печена|пъстърва на скара|Fish, trout, rainbow, farmed, cooked, dry heat
+15015|Треска|треска филе|Fish, cod, Atlantic, raw
+15016|Треска печена|печена треска|Fish, cod, Atlantic, cooked, dry heat
+15266|Хек|минтай, хек филе|Fish, pollock, Alaska, raw
+15067|Хек печен|печен хек|Fish, pollock, Alaska, cooked, dry heat (may contain additives to retain moisture)
+15088|Сардини в олио|сардини консерва|Fish, sardine, Atlantic, canned in oil, drained solids with bone
+15091|Лаврак|лаврак филе|Fish, sea bass, mixed species, raw
+15092|Лаврак печен|лаврак на скара|Fish, sea bass, mixed species, cooked, dry heat
+15261|Тилапия|тилапия филе|Fish, tilapia, raw
+15262|Тилапия печена|печена тилапия|Fish, tilapia, cooked, dry heat
+15008|Шаран|шаран филе|Fish, carp, raw
+15009|Шаран печен|печен шаран|Fish, carp, cooked, dry heat
+15001|Хамсия|хамсии, аншоа|Fish, anchovy, european, raw
+15005|Лефер|лефер прясна|Fish, bluefish, raw
+15189|Лефер печен|печен лефер|Fish, bluefish, cooked, dry heat
+15041|Херинга маринована|херинга|Fish, herring, Atlantic, pickled
+15012|Хайвер|червен хайвер, черен хайвер|Fish, caviar, black and red, granular
+15270|Скариди|скарида|Crustaceans, shrimp, raw
+15271|Скариди варени|варени скариди|Crustaceans, shrimp, cooked
+15164|Миди|мида|Mollusks, mussel, blue, raw
+15165|Миди варени|варени миди|Mollusks, mussel, blue, cooked, moist heat
+15175|Калмари|калмар|Mollusks, squid, mixed species, raw
+15176|Пържени калмари|калмари пържени|Mollusks, squid, mixed species, cooked, fried
+
+# Зърнени храни и тестени
+20044|Ориз бял|ориз, бял ориз сух|Rice, white, long-grain, regular, raw, enriched
+20045|Ориз бял варен|варен ориз|Rice, white, long-grain, regular, enriched, cooked
+20036|Ориз кафяв|кафяв ориз, пълнозърнест ориз|Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)
+20037|Ориз кафяв варен|варен кафяв ориз|Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)
+20054|Ориз за суши|оризова каша, кръгъл ориз|Rice, white, glutinous, unenriched, uncooked
+20120|Паста|макарони, спагети, паста суха, фусили, пене|Pasta, dry, enriched
+20121|Паста варена|варени спагети, варени макарони|Pasta, cooked, enriched, without added salt
+20124|Пълнозърнеста паста|пълнозърнести спагети|Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)
+20125|Пълнозърнеста паста варена|варена пълнозърнеста паста|Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)
+20109|Юфка|яйчена паста, фиде|Noodles, egg, dry, enriched
+20134|Оризови нудли варени|оризови спагети|Rice noodles, cooked
+8120|Овесени ядки|овес, овесени люспи, овесени ядки сухи|Cereals, oats, regular and quick, not fortified, dry
+8121|Овесена каша|каша от овесени ядки|Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt
+20012|Булгур|пшеничен булгур|Bulgur, dry
+20013|Булгур варен|варен булгур|Bulgur, cooked
+20028|Кускус|кус кус|Couscous, dry
+20029|Кускус варен|варен кускус|Couscous, cooked
+20035|Киноа|киноа суха|Quinoa, uncooked
+20137|Киноа варена|варена киноа|Quinoa, cooked
+20008|Елда|елда сурова, хайдушка каша|Buckwheat
+20010|Елда варена|варена елда|Buckwheat groats, roasted, cooked
+20031|Просо|просо сурово|Millet, raw
+20005|Ечемик|перлен ечемик, лимец|Barley, pearled, raw
+20020|Царевично брашно|брашно царевично, качамак|Cornmeal, whole-grain, yellow
+20081|Брашно бяло|пшенично брашно, брашно тип 500|Wheat flour, white, all-purpose, enriched, bleached
+20080|Пълнозърнесто брашно|брашно пълнозърнесто, типово брашно|Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)
+20064|Ръжено брашно|брашно ръжено|Rye flour, medium
+20066|Грис|грис пшеничен|Semolina, enriched
+8037|Гранола|мюсли печени, гранола домашна|Cereals ready-to-eat, granola, homemade
+8506|Корнфлейкс|царевични люспи, зърнена закуска|Cereals ready-to-eat, RALSTON Corn Flakes
+11172|Царевица консерва|царевица, сладка царевица|Corn, sweet, yellow, canned, whole kernel, drained solids
+18069|Хляб бял|бял хляб, хляб, филия хляб|Bread, white, commercially prepared (includes soft bread crumbs)
+18075|Хляб пълнозърнест|пълнозърнест хляб, черен хляб|Bread, whole-wheat, commercially prepared
+18060|Хляб ръжен|ръжен хляб|Bread, rye
+28397|Хляб многозърнест|многозърнест хляб|Bread, multi-grain (includes whole-grain)
+18041|Питка пита|пита, арабска питка|Bread, pita, white, enriched
+18029|Багета|франзела, французки хляб|Bread, french or vienna (includes sourdough)
+18350|Хлебче за бургер|хлебче, питка за бургер, хлебче за хот-дог|Rolls, hamburger or hotdog, plain
+18001|Геврек бейгъл|бейгъл|Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)
+18239|Кроасан|кроасани, кроасан с масло|Croissants, butter
+18450|Тортила|питка тортила, тортила пшенична|Tortillas, ready-to-bake or -fry, flour, without added calcium
+18228|Солени бисквити|крекери, солети бисквити|Crackers, saltines (includes oyster, soda, soup)
+18235|Пълнозърнести крекери|крекери пълнозърнести|Crackers, whole-wheat
+18079|Галета|галета, хлебни трохи|Bread, crumbs, dry, grated, plain
+19816|Оризовки|оризови бисквити, оризови питки|Snacks, rice cakes, brown rice, plain, unsalted
+18338|Кори за баница|точени кори, фило тесто|Phyllo dough
+18337|Бутер тесто|многолистно тесто|Puff pastry, frozen, ready-to-bake
+18293|Палачинки американски|панкейк, палачинки с мая|Pancakes, plain, prepared from recipe
+18367|Гофрети|вафла белгийска, гофрета|Waffles, plain, prepared from recipe
+
+# Зеленчуци
+11529|Домати|домат, пресни домати|Tomatoes, red, ripe, raw, year round average
+11205|Краставици|краставица|Cucumber, with peel, raw
+11821|Червени чушки|червена чушка, камби червени|Peppers, sweet, red, raw
+11333|Зелени чушки|зелена чушка, чушка|Peppers, sweet, green, raw
+11951|Жълти чушки|жълта чушка|Peppers, sweet, yellow, raw
+11670|Люти чушки|люта чушка, чили|Peppers, hot chili, green, raw
+11916|Печени чушки буркан|чушки консерва|Peppers, sweet, red, canned, solids and liquids
+11282|Лук|кромид лук, глава лук|Onions, raw
+11291|Зелен лук|пресен лук|Onions, spring or scallions (includes tops and bulb), raw
+11215|Чесън|скилидка чесън|Garlic, raw
+11246|Праз|праз лук|Leeks, (bulb and lower leaf-portion), raw
+11352|Картофи|картоф, сурови картофи|Potatoes, flesh and skin, raw
+11367|Картофи варени|варени картофи|Potatoes, boiled, cooked without skin, flesh, without salt
+11674|Картофи печени|печени картофи, картофи на фурна|Potatoes, baked, flesh and skin, without salt
+11934|Картофено пюре|пюре от картофи|Potatoes, mashed, home-prepared, whole milk and butter added
+11507|Сладки картофи|батати, сладък картоф|Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)
+11508|Сладки картофи печени|печени батати|Sweet potato, cooked, baked in skin, flesh, without salt
+11124|Моркови|морков|Carrots, raw
+11757|Моркови варени|варени моркови|Carrots, cooked, boiled, drained, with salt
+11109|Зеле|бяло зеле, прясно зеле|Cabbage, raw
+11112|Червено зеле|синьо зеле|Cabbage, red, raw
+11439|Кисело зеле|зеле кисело|Sauerkraut, canned, solids and liquids
+11252|Айсберг|салата айсберг|Lettuce, iceberg (includes crisphead types), raw
+11251|Маруля|салата ромейн, ромен|Lettuce, cos or romaine, raw
+11253|Зелена салата|салата, листна салата|Lettuce, green leaf, raw
+11959|Рукола|рукола салата|Arugula, raw
+11457|Спанак|пресен спанак|Spinach, raw
+11458|Спанак варен|задушен спанак|Spinach, cooked, boiled, drained, without salt
+11090|Броколи|броколи сурови|Broccoli, raw
+11742|Броколи варени|варени броколи|Broccoli, cooked, boiled, drained, with salt
+11135|Карфиол|карфиол суров|Cauliflower, raw
+11761|Карфиол варен|варен карфиол|Cauliflower, cooked, boiled, drained, with salt
+11477|Тиквички|тиквичка|Squash, summer, zucchini, includes skin, raw
+11478|Тиквички варени|задушени тиквички|Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt
+11209|Патладжан|син домат|Eggplant, raw
+11210|Патладжан варен|задушен патладжан|Eggplant, cooked, boiled, drained, without salt
+11260|Печурки|гъби, гъба, шампиньони|Mushrooms, white, raw
+11797|Печурки варени|задушени гъби|Mushrooms, white, cooked, boiled, drained, with salt
+11052|Зелен фасул|фасул зелен, чушлета|Beans, snap, green, raw
+11053|Зелен фасул варен|варен зелен фасул|Beans, snap, green, cooked, boiled, drained, without salt
+11304|Грах|зелен грах, пресен грах|Peas, green, raw
+11313|Грах варен|варен грах|Peas, green, frozen, cooked, boiled, drained, without salt
+11080|Цвекло|червено цвекло|Beets, raw
+11734|Цвекло варено|варено цвекло|Beets, cooked, boiled. drained, with salt
+11143|Целина|целина стрък|Celery, raw
+11429|Репички|репичка|Radishes, raw
+11422|Тиква|тиква сурова|Pumpkin, raw
+11485|Тиква бътернът|бътернът|Squash, winter, butternut, raw
+11167|Царевица прясна|царевица кочан|Corn, sweet, yellow, raw
+11297|Магданоз|пресен магданоз|Parsley, fresh
+2045|Копър|пресен копър|Dill weed, fresh
+2044|Босилек|пресен босилек|Basil, fresh
+11233|Кейл|къдраво зеле|Kale, raw
+11098|Брюкселско зеле|брюкселски кълнове|Brussels sprouts, raw
+11011|Аспержи|аспержа|Asparagus, raw
+11278|Бамя|бамя пресна|Okra, raw
+11007|Артишок|ангинар|Artichokes, (globe or french), raw
+11216|Джинджифил|корен джинджифил|Ginger root, raw
+9193|Маслини|черни маслини, маслина|Olives, ripe, canned (small-extra large)
+11937|Кисели краставички|корнишони, краставички туршия|Pickles, cucumber, dill or kosher dill
+9037|Авокадо|авокадо пресно|Avocados, raw, all commercial varieties
+11955|Сушени домати|домати сушени|Tomatoes, sun-dried
+11546|Доматено пюре|доматен концентрат|Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)
+11549|Доматен сос|пасата, доматен сок сгъстен|Tomato products, canned, sauce
+11531|Домати консерва|белени домати, домати от консерва|Tomatoes, red, ripe, canned, packed in tomato juice
+11935|Кетчуп|кечуп|Catsup
+11212|Едамаме|соеви зърна зелени|Edamame, frozen, prepared
+
+# Плодове
+9003|Ябълка|ябълки|Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)
+9004|Ябълка обелена|обелена ябълка|Apples, raw, without skin
+9040|Банан|банани|Bananas, raw
+9200|Портокал|портокали|Oranges, raw, all commercial varieties
+9218|Мандарина|мандарини|Tangerines, (mandarin oranges), raw
+9112|Грейпфрут|грейпфрут червен|Grapefruit, raw, pink and red, all areas
+9150|Лимон|лимони|Lemons, raw, without peel
+9159|Лайм|лайм плод|Limes, raw
+9412|Круша|круши|Pears, raw, bartlett (Includes foods for USDA's Food Distribution Program)
+9236|Праскова|праскови|Peaches, yellow, raw
+9191|Нектарина|нектарини|Nectarines, raw
+9021|Кайсия|кайсии|Apricots, raw
+9279|Слива|сливи|Plums, raw
+9070|Череши|череша|Cherries, sweet, raw
+9063|Вишни|вишна|Cherries, sour, red, raw
+9132|Грозде|грозде бяло, грозде червено|Grapes, red or green (European type, such as Thompson seedless), raw
+9316|Ягоди|ягода|Strawberries, raw
+9302|Малини|малина|Raspberries, raw
+9050|Боровинки|боровинка, американски боровинки|Blueberries, raw
+9042|Къпини|къпина|Blackberries, raw
+9084|Френско грозде|касис червен|Currants, red and white, raw
+9107|Цариградско грозде|цариградско|Gooseberries, raw
+9078|Червени боровинки|клюква|Cranberries, raw
+9326|Диня|дини|Watermelon, raw
+9181|Пъпеш|пъпеши, канталупа|Melons, cantaloupe, raw
+9148|Киви|кивита|Kiwifruit, green, raw
+9266|Ананас|ананас пресен|Pineapple, raw, all varieties
+9176|Манго|манго плод|Mangos, raw
+9089|Смокини|смокиня|Figs, raw
+9094|Сушени смокини|смокини сушени|Figs, dried, uncooked
+9286|Нар|нарове|Pomegranates, raw
+9296|Дюля|дюли|Quinces, raw
+9263|Райска ябълка|хурма, кака|Persimmons, japanese, raw
+9190|Черници|черница|Mulberries, raw
+9226|Папая|папая плод|Papayas, raw
+9298|Стафиди|сушено грозде|Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)
+9421|Фурми меджул|меджул|Dates, medjool
+9087|Фурми|фурма, сушени фурми|Dates, deglet noor
+9032|Сушени кайсии|кайсии сушени|Apricots, dried, sulfured, uncooked
+9291|Сушени сливи|сини сливи сушени, прунес|Plums, dried (prunes), uncooked
+9079|Сушени червени боровинки|клюква сушена|Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)
+9401|Ябълково пюре|пюре от ябълки|Applesauce, canned, unsweetened, with added ascorbic acid
+9241|Праскови компот|компот от праскови|Peaches, canned, heavy syrup pack, solids and liquids
+12104|Кокос|кокосов орех|Nuts, coconut meat, raw
+9152|Лимонов сок|сок от лимон|Lemon juice, raw
+
+# Бобови, ядки и семена
+16049|Боб бял|зрял боб, боб сух|Beans, white, mature seeds, raw
+16050|Боб бял варен|варен боб|Beans, white, mature seeds, cooked, boiled, without salt
+16028|Червен боб варен|боб червен|Beans, kidney, all types, mature seeds, cooked, boiled, without salt
+16145|Червен боб консерва|боб консерва|Beans, kidney, red, mature seeds, canned, drained solids
+16015|Черен боб варен|черен боб|Beans, black, mature seeds, cooked, boiled, without salt
+16006|Боб в доматен сос|печен боб консерва|Beans, baked, canned, plain or vegetarian
+16057|Нахут варен|нахут|Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt
+16358|Нахут консерва|нахут от консерва|Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids
+16069|Леща|червена леща, зелена леща|Lentils, raw
+16070|Леща варена|варена леща|Lentils, mature seeds, cooked, boiled, without salt
+16086|Грах сушен варен|цепен грах|Peas, split, mature seeds, cooked, boiled, without salt
+16053|Бакла варена|бакла|Broadbeans (fava beans), mature seeds, cooked, boiled, without salt
+16158|Хумус|хумус от нахут|Hummus, commercial
+16426|Тофу|тофу твърдо|Tofu, raw, firm, prepared with calcium sulfate
+16120|Соево мляко|соева напитка|Soymilk, original and vanilla, unfortified
+16087|Фъстъци сурови|фъстък, фъстъци|Peanuts, all types, raw
+16090|Фъстъци печени солени|печени фъстъци|Peanuts, all types, dry-roasted, with salt
+16398|Фъстъчено масло|фъстъчен тахан|Peanut butter, smooth style, without salt
+12061|Бадеми|бадем|Nuts, almonds
+12155|Орехи|орех, орехови ядки|Nuts, walnuts, english
+12120|Лешници|лешник|Nuts, hazelnuts or filberts
+12087|Кашу|кашу сурово|Nuts, cashew nuts, raw
+12151|Шам фъстък|шамфъстък|Nuts, pistachio nuts, raw
+12652|Шам фъстък печен солен|печен шам фъстък|Nuts, pistachio nuts, dry roasted, with salt added
+12078|Бразилски орех|бразилски орехи|Nuts, brazilnuts, dried, unblanched
+12147|Кедрови ядки|кедрово семе|Nuts, pine nuts, dried
+12167|Печени кестени|кестени|Nuts, chestnuts, european, roasted
+12036|Слънчогледови семки|семки белени, слънчоглед|Seeds, sunflower seed kernels, dried
+12537|Семки печени солени|печени семки|Seeds, sunflower seed kernels, dry roasted, with salt added
+12014|Тиквени семки|тиквени семена|Seeds, pumpkin and squash seed kernels, dried
+12023|Сусам|сусамово семе|Seeds, sesame seeds, whole, dried
+12698|Тахан|сусамов тахан|Seeds, sesame butter, tahini, type of kernels unspecified
+12006|Чиа|чиа семена|Seeds, chia seeds, dried
+12220|Ленено семе|лен, ленено семе цяло|Seeds, flaxseed
+12195|Бадемов тахан|бадемово масло|Nuts, almond butter, plain, without salt added
+
+# Мазнини, сосове и подправки
+4053|Зехтин|маслиново масло, зехтин екстра върджин|Oil, olive, salad or cooking
+4060|Слънчогледово олио|олио|Oil, sunflower, linoleic (less than 60%)
+4047|Кокосово масло|кокосово олио|Oil, coconut
+4073|Маргарин|растително масло|Margarine, regular, hard, soybean (hydrogenated)
+4002|Свинска мас|мас|Lard
+4025|Майонеза|майонеза класическа|Salad dressing, mayonnaise, regular
+4114|Дресинг италиански|салатен дресинг|Salad dressing, italian dressing, commercial, regular
+4639|Дресинг ранч|ранч|Salad dressing, ranch dressing, regular
+2046|Горчица|горчица жълта|Mustard, prepared, yellow
+6164|Салса|сос салса|Sauce, salsa, ready-to-serve
+16123|Соев сос|сос соев|Soy sauce made from soy and wheat (shoyu)
+2069|Балсамов оцет|балсамико|Vinegar, balsamic
+2048|Ябълков оцет|оцет|Vinegar, cider
+2047|Сол|готварска сол|Salt, table
+6150|Барбекю сос|сос барбекю|Sauce, barbecue
+6931|Сос за паста|доматен сос маринара|Sauce, pasta, spaghetti/marinara, ready-to-serve
+19335|Захар|бяла захар, кристална захар|Sugars, granulated
+19296|Мед|пчелен мед|Honey
+19297|Сладко|конфитюр, мармалад|Jams and preserves
+19353|Кленов сироп|сироп от клен|Syrups, maple
+19165|Какао|какао на прах|Cocoa, dry powder, unsweetened
+
+# Сладкиши и снаксове
+19120|Млечен шоколад|шоколад, шоколад млечен|Candies, milk chocolate
+19904|Черен шоколад 70-85%|тъмен шоколад, натурален шоколад|Chocolate, dark, 70-85% cacao solids
+19080|Полутъмен шоколад|шоколад за готвене|Candies, semisweet chocolate
+19125|Шоколадов крем с лешници|нутела, течен шоколад|Chocolate-flavored hazelnut spread
+19109|Шоколадова вафла|вафла с шоколад, кит кат|Candies, KIT KAT Wafer Bar
+18209|Вафла|вафли, вафла с крем|Cookies, sugar wafers with creme filling, regular
+19117|Халва|тахан халва|Candies, halavah, plain
+19107|Бонбони|твърди бонбони, карамел|Candies, hard
+19106|Желирани бонбони|желета, гумени бонбони|Candies, gumdrops, starch jelly pieces
+19116|Маршмелоу|бели целувки, маршмелоу бонбони|Candies, marshmallows
+19095|Сладолед ванилия|сладолед|Ice creams, vanilla
+19270|Сладолед шоколад|шоколадов сладолед|Ice creams, chocolate
+18271|Фунийка за сладолед|корнет, фунийка|Ice cream cones, cake or wafer-type
+19183|Шоколадов пудинг|пудинг|Puddings, chocolate, ready-to-eat
+18159|Бисквити с шоколад|курабийки с шоколад, кукис|Cookies, chocolate chip, commercially prepared, regular, higher fat, enriched
+18421|Маслени бисквити|бисквити, сухи бисквити|Cookies, butter, commercially prepared, unenriched
+18178|Овесени бисквити|бисквити с овес|Cookies, oatmeal, commercially prepared, regular
+18096|Шоколадова торта|торта, парче торта|Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery
+18133|Пандишпан|блат за торта|Cake, sponge, commercially prepared
+18120|Кекс|кекс с масло|Cake, pound, commercially prepared, butter (includes fresh and frozen)
+18301|Ябълков пай|ябълкова пита, пай|Pie, apple, commercially prepared, enriched flour
+18354|Щрудел с ябълки|ябълков щрудел|Strudel, apple
+18255|Поничка|понички, донът|Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)
+18274|Мъфин|мъфини, мъфин с боровинки|Muffins, blueberry, commercially prepared (Includes mini-muffins)
+18245|Датска кифла със сирене|кифла със сирене|Danish pastry, cheese
+19411|Чипс|картофен чипс|Snacks, potato chips, plain, salted
+19056|Царевичен чипс|тортила чипс, начос чипс|Snacks, tortilla chips, plain, white corn, salted
+19047|Солети|брецели, солети соленки|Snacks, pretzels, hard, plain, salted
+19034|Пуканки|пуканки без масло|Snacks, popcorn, air-popped
+19035|Пуканки микровълнова|пуканки с масло|Snacks, popcorn, oil-popped, microwave, regular flavor, no trans fat
+19015|Зърнено барче|мюсли бар, гранола бар|Snacks, granola bars, hard, plain
+19059|Ядков микс|смес ядки и стафиди|Snacks, trail mix, regular
+
+# Напитки
+14209|Кафе|черно кафе, шварц кафе, филтърно кафе|Beverages, coffee, brewed, prepared with tap water
+14210|Еспресо|кафе еспресо|Beverages, coffee, brewed, espresso, restaurant-prepared
+14215|Нес кафе|разтворимо кафе|Beverages, coffee, instant, regular, prepared with water
+14355|Черен чай|чай|Beverages, tea, black, brewed, prepared with tap water
+14278|Зелен чай|чай зелен|Beverages, tea, green, brewed, regular
+14381|Билков чай|чай от билки, мента чай|Beverages, tea, herb, other than chamomile, brewed
+14148|Кола|кока-кола, газирана напитка кола|Beverages, carbonated, cola, regular
+14166|Кола диетична|кола зеро, кола лайт|Beverages, carbonated, low calorie, cola or pepper-types, with sodium saccharin, contains caffeine
+14150|Оранжада|фанта, газирана оранжада|Beverages, carbonated, orange
+14144|Лимонада газирана|спрайт, седем ъп|Beverages, carbonated, lemon-lime soda, no caffeine
+14155|Тоник|тоник вода|Beverages, carbonated, tonic water
+14121|Газирана вода|сода, минерална газирана|Beverages, carbonated, club soda
+14411|Вода|чешмяна вода, минерална вода|Beverages, water, tap, drinking
+14154|Енергийна напитка|ред бул, енергийна|Beverages, Energy drink, RED BULL
+9206|Портокалов фреш|прясно изцеден портокалов сок, портокалов сок|Orange juice, raw (Includes foods for USDA's Food Distribution Program)
+9016|Ябълков сок|сок ябълка|Apple juice, canned or bottled, unsweetened, without added ascorbic acid
+9135|Гроздов сок|сок от грозде|Grape juice, canned or bottled, unsweetened, without added ascorbic acid
+42270|Плодова напитка портокал|нектар портокал|Beverages, Orange juice drink
+14091|Бадемово мляко|бадемова напитка|Beverages, almond milk, unsweetened, shelf stable
+14639|Оризово мляко|оризова напитка|Beverages, rice milk, unsweetened
+14090|Кокосова вода|вода от кокос|Beverages, Coconut water, ready-to-drink, unsweetened
+14066|Протеин на прах|суроватъчен протеин, whey протеин|Beverages, Protein powder whey based
+14058|Изолат протеин|протеин изолат|Beverages, Whey protein powder isolate
+1110|Шоколадов шейк|милкшейк|Milk shakes, thick chocolate
+14003|Бира|светла бира, наливна бира|Alcoholic beverage, beer, regular, all
+14006|Лека бира|бира лайт|Alcoholic beverage, beer, light
+14096|Червено вино|вино червено, вино|Alcoholic beverage, wine, table, red
+14106|Бяло вино|вино бяло|Alcoholic beverage, wine, table, white
+14057|Десертно вино|сладко вино|Alcoholic beverage, wine, dessert, sweet
+14037|Водка|уиски, джин, ром, ракия 40%|Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof
+
+# Бързо хранене и готови ястия
+21107|Хамбургер|бургер|Fast foods, hamburger; single, regular patty; plain
+21089|Чийзбургер|бургер със сирене|Fast foods, cheeseburger; single, regular patty; plain
+21237|Биг Мак|бигмак|McDONALD'S, BIG MAC
+21138|Пържени картофи|картофки, фрешки, картофи фри|Fast foods, potato, french fried in vegetable oil
+21401|Пилешки хапки|пилешки стрипс, пилешки филенца пане|Fast foods, chicken tenders
+21246|Пилешки нъгетс|нъгетс|WENDY'S, Chicken Nuggets
+21469|Пържено пиле пане|пиле пане|Fast Foods, Fried Chicken, Breast, meat and skin and breading
+21102|Сандвич с пилешко|пилешки сандвич|Fast foods, chicken fillet sandwich, plain with pickles
+21124|Сандвич със салам|сандвич с колбас|Fast foods, submarine sandwich, cold cut on white bread with lettuce and tomato
+21060|Бурито|бурито с боб|Fast foods, burrito, with beans
+21082|Тако|такос|Fast foods, taco with beef, cheese and lettuce, hard shell
+21078|Начос със сирене|начос|Fast foods, nachos, with cheese
+21130|Лучени кръгчета|онион рингс|Fast foods, onion rings, breaded and fried
+21139|Картофено пюре заведение|пюре|Fast foods, potato, mashed
+21299|Пица Маргарита|пица със сирене, пица маргарита|Fast Food, Pizza Chain, 14" pizza, cheese topping, regular crust
+22903|Пица с пеперони|пица пеперони|Pizza, pepperoni topping, regular crust, frozen, cooked
+21226|Пица с месо и зеленчуци|пица капричоза|Pizza, meat and vegetable topping, regular crust, frozen, cooked
+36041|Лазаня|лазаня с кайма|Restaurant, Italian, lasagna with meat
+36630|Спагети болонезе|спагети с кайма, болонезе|Restaurant, Italian, spaghetti with meat sauce
+36602|Пържен ориз|ориз пържен по китайски|Restaurant, Chinese, fried rice, without meat
+6419|Пилешка супа|супа с пиле и фиде|Soup, chicken noodle, canned, prepared with equal volume water
+6559|Доматена супа|супа от домати|Soup, tomato, canned, prepared with equal volume water, commercial
+6008|Бульон|телешки бульон, бульон говежди|Soup, beef broth or bouillon canned, ready-to-serve

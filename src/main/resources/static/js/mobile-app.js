@@ -96,10 +96,6 @@
 
     const tabs = [...document.querySelectorAll('[data-mobile-tab]')];
     if (!tabs.length) return;
-    document.querySelectorAll('[data-mobile-setting]').forEach(button => button.addEventListener('click', () => {
-        const selector = button.dataset.mobileSetting === 'theme' ? '[data-theme-toggle]' : '[data-language-toggle]';
-        document.querySelector(selector)?.click();
-    }));
     const path = location.pathname.replace(/\/+$/, '');
     const root = new URL(tabs[0].href).pathname.replace(/\/+$/, '');
     const current = path.slice(root.length);
@@ -115,7 +111,7 @@
     const progress = document.querySelector('[data-progress-url]');
     if (!progress) return;
     async function loadProgress() {
-        if (!mobile.matches) return;
+        if (!mobile.matches && !progress.hasAttribute('data-progress-everywhere')) return;
         mobile.removeEventListener('change', loadProgress);
         const status = progress.querySelector('[data-progress-status]');
         try {

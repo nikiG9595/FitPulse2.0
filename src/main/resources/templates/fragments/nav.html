@@ -1,12 +1,18 @@
 <th:block th:fragment="nav" xmlns:th="http://www.thymeleaf.org">
 <nav class="navbar navbar-dark fixed-top fit-nav" th:classappend="${(#authorization.expression('isAnonymous()') ? 'nav-public' : 'nav-member') + (showFitPulseBanner ? ' nav-with-banner' : '')}" th:aria-label="#{ui.main.navigation}"
      xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-    <div class="container nav-layout">
+    <div class="container fp-landing-bar" th:if="${homeNavigation == true}">
+        <a class="navbar-brand" th:href="@{/}">Fit<span>Pulse</span></a>
+        <div class="fp-landing-bar-actions">
+            <a class="fp-landing-login" th:href="@{/login(returnTo=${authReturnTo})}">[[#{nav.login}]]</a>
+            <button th:replace="~{fragments/nav :: themeToggle}"></button>
+        </div>
+    </div>
+    <div class="container nav-layout" th:unless="${homeNavigation == true}">
         <div class="nav-identity">
             <a class="navbar-brand" th:href="@{/}">Fit<span>Pulse</span></a>
         </div>
-        <h1 th:if="${homeNavigation == true}" class="nav-slogan" id="home-slogan"><span>[[#{ui.explore.plan}]] <span class="nav-slogan-accent">[[#{ui.progress}]]</span></span></h1>
-        <span th:unless="${homeNavigation == true}" class="nav-slogan">[[#{ui.explore.plan.progress}]]</span>
+        <span class="nav-slogan">[[#{ui.explore.plan.progress}]]</span>
         <div class="nav-actions">
             <th:block sec:authorize="isAuthenticated()">
                 <button th:replace="~{fragments/nav :: languageToggle}"></button>

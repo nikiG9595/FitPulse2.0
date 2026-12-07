@@ -90,17 +90,27 @@
             </div>
             <p class="fp-intake-note" th:if="${intake.previousPortions > 0}">[[#{mobile.intake.previous.portions}]]</p>
             <p class="fp-intake-note" th:if="${#lists.isEmpty(intake.meals)}">[[#{mobile.intake.no.meals}]]</p>
-            <article th:each="item : ${intake.meals}" class="fp-intake-meal" th:classappend="${item.eaten ? 'is-eaten' : ''}">
-                <img loading="lazy" decoding="async" width="52" height="52" alt="" th:src="@{${item.meal.image}}">
+            <article th:each="item : ${intake.meals}" class="fp-intake-meal" th:classappend="${item.eaten ? 'is-eaten' : ''}"
+                     th:with="formId=|fp-intake-form-${item.index}-${item.revision}|">
                 <details class="fp-intake-portion" th:id="'fp-intake-portion-' + ${item.index} + '-' + ${item.revision}"
                          th:data-intake-meal="${item.eaten ? null : item.index}"
                          th:with="editable=${intake.canReplace and !item.eaten}">
-                    <summary><strong th:text="${@uiText.catalog(item.meal.label)}"></strong>
-                        <span>[[${#numbers.formatDecimal(item.totals.calories,1,0)}]] [[#{mobile.intake.kcal}]]</span></summary>
-                    <p th:text="${@uiText.catalog(item.meal.name)}"></p>
-                    <ul><li th:each="food, ingredient : ${item.meal.ingredients}">
+                    <!-- One row: photo, title, kcal and "Изядено". The checkbox belongs to the form below the card. -->
+                    <summary>
+                        <img loading="lazy" decoding="async" width="48" height="48" alt="" th:src="@{${item.meal.image}}">
+                        <span class="fp-intake-meal-title"><strong th:text="${@uiText.catalog(item.meal.label)}"></strong>
+                            <small th:text="${@uiText.catalog(item.meal.name)}"></small></span>
+                        <span class="fp-intake-meal-kcal">[[${#numbers.formatDecimal(item.totals.calories,1,0)}]] [[#{mobile.intake.kcal}]]</span>
+                        <label class="fp-intake-check">
+                            <input type="checkbox" name="eaten" value="true" th:checked="${item.eaten}" th:form="${formId}"
+                                   th:id="'fp-intake-eaten-' + ${item.index} + '-' + ${item.revision}"
+                                   th:aria-label="#{mobile.intake.eaten.meal(${@uiText.catalog(item.meal.label)})}">
+                            <span>[[#{mobile.intake.eaten}]]</span>
+                        </label>
+                    </summary>
+                    <ul class="fp-intake-foods"><li th:each="food, ingredient : ${item.meal.ingredients}">
                         <span th:text="${@uiText.catalog(food.name)}"></span>
-                        <span th:text="${@uiText.quantity(food)}"></span>
+                        <span class="fp-intake-grams" th:text="${@uiText.quantity(food)}"></span>
                         <a th:if="${editable}" class="replacement-swap" data-replacement-link
                            th:href="@{/meal-plans/my/{id}/substitutions(id=${intake.plan.id},date=${intake.date},meal=${item.index},item=${ingredient.index})}"
                            th:aria-label="#{replacement.product.named(${@uiText.catalog(food.name)})}">
@@ -111,17 +121,11 @@
                        th:href="@{/meal-plans/my/{id}/meal-replacements(id=${intake.plan.id},date=${intake.date},meal=${item.index})}">[[#{ui.replace.meal}]]</a>
                     <p class="replacement-note" th:if="${item.eaten and intake.canReplace}">[[#{replacement.eaten}]]</p>
                 </details>
-                <form th:action="@{/meal-plans/intake/meal}" method="post">
+                <form th:id="${formId}" th:action="@{/meal-plans/intake/meal}" method="post">
                     <input type="hidden" name="planId" th:value="${intake.plan.id}">
                     <input type="hidden" name="date" th:value="${intake.date.toString()}">
                     <input type="hidden" name="index" th:value="${item.index}">
                     <input type="hidden" name="revision" th:value="${item.revision}">
-                    <label class="fp-intake-check">
-                        <input type="checkbox" name="eaten" value="true" th:checked="${item.eaten}"
-                               th:id="'fp-intake-eaten-' + ${item.index} + '-' + ${item.revision}"
-                               th:aria-label="#{mobile.intake.eaten.meal(${@uiText.catalog(item.meal.label)})}">
-                        <span>[[#{mobile.intake.eaten}]]</span>
-                    </label>
                 </form>
             </article>
         </th:block>

@@ -1,7 +1,10 @@
 (() => {
     const host = document.querySelector('[data-intake-url]');
     if (!host) return;
-    const mobile = matchMedia('(max-width: 767px)');
+    const media = matchMedia('(max-width: 767px)');
+    // The "Днес" dashboard shows the card on every screen size; "Моят режим" only on phones.
+    const everywhere = host.hasAttribute('data-intake-everywhere');
+    const mobile = { get matches() { return everywhere || media.matches; }, addEventListener: (type, listener) => media.addEventListener(type, listener) };
     const content = host.querySelector('[data-intake-content]');
     const status = host.querySelector('[data-intake-status]');
     const retry = host.querySelector('[data-intake-retry]');

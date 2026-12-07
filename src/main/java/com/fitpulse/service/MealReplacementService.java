@@ -311,34 +311,63 @@ public class MealReplacementService {
     private List<Option> candidates(Context context, Target target, String query, String selectedCode) {
         var fit = new MealReplacementFit(context.meal(), context.effective(), context.target(), context.plan().getGoal(), context.lowCarb());
         List<Option> options = new ArrayList<>();
+        Map<String, String> names = new HashMap<>();
         if (target.item() != null) {
             Food original = context.foods().get(context.ingredient().foodCode());
             if (original == null) return List.of();
+            String current = nameKey(original.getName());
             for (Food food : context.foods().values()) {
                 if ((selectedCode != null && !selectedCode.equals(food.getCode())) || food.getCode().equals(original.getCode())
+                        || nameKey(food.getName()).equals(current)
                         || !matches(food.getName(), query) || !compatible(original, food) || !allowed(context, food)) continue;
                 var replacement = fit.product(context.meal(), target.item(), ingredient(food, 1));
                 if (replacement != null && compliantMeal(context, replacement.meal())) {
                     options.add(option(context, target, food.getCode(), renamed(replacement.meal()),
                             replacement.score(), null));
+                    names.put(food.getCode(), nameKey(food.getName()));
                 }
             }
         } else {
+            // The meal on the plate now is never offered back, also after a product swap renamed it "Личен вариант на …".
+            String current = nameKey(recipeName(context.meal()));
             for (var entry : recipes().entrySet()) {
                 var meal = entry.getValue();
                 if ((selectedCode != null && !selectedCode.equals(entry.getKey()))
                         || !MealReplacementFit.kind(meal.label()).equals(MealReplacementFit.kind(context.meal().label()))
-                        || meal.name().equals(context.meal().name()) || !matches(meal.name(), query)
+                        || nameKey(recipeName(meal)).equals(current) || !matches(meal.name(), query)
                         || !compliantMeal(context, meal) || containsAny(meal, context.excluded())) continue;
                 var ingredients = meal.ingredients().stream()
                         .map(i -> ingredient(context.foods().get(i.foodCode()), i.grams())).toList();
                 var recipe = new Meal(context.meal().label(), meal.name(), ingredients, meal.preparation(), meal.substitution(), meal.recipeCode());
                 var replacement = fit.whole(recipe);
-                if (replacement != null) options.add(option(context, target, entry.getKey(),
-                        replacement.meal(), replacement.score(), recipe));
+                if (replacement != null) {
+                    options.add(option(context, target, entry.getKey(), replacement.meal(), replacement.score(), recipe));
+                    names.put(entry.getKey(), nameKey(recipeName(meal)));
+                }
             }
         }
-        return options.stream().sorted(Comparator.comparingDouble(Option::score).thenComparing(Option::code)).limit(24).toList();
+        return distinctByName(options, names, MealReplacementFit.Values.of(context.meal()).calories()).stream()
+                .sorted(Comparator.comparingDouble(Option::score).thenComparing(Option::code)).limit(24).toList();
+    }
+
+    /** Of options with the same name ("Яйце" and "Яйца" included) keeps the one closest in calories to the current meal. */
+    static List<Option> distinctByName(List<Option> options, Map<String, String> names, double calories) {
+        var best = new LinkedHashMap<String, Option>();
+        for (Option option : options) {
+            best.merge(names.getOrDefault(option.code(), option.code()), option, (kept, next) -> {
+                double a = Math.abs(kept.after().calories() - calories), b = Math.abs(next.after().calories() - calories);
+                return b < a || (b == a && next.code().compareTo(kept.code()) < 0) ? next : kept;
+            });
+        }
+        return List.copyOf(best.values());
+    }
+
+    /** Compares names by word stems, so case and singular/plural ("яйце", "яйца") do not count as a different option. */
+    static String nameKey(String name) {
+        return Arrays.stream(Objects.toString(name, "").toLowerCase(Locale.ROOT).replace('ё', 'е').split("[^\\p{L}\\p{N}]+"))
+                .filter(word -> !word.isEmpty())
+                .map(word -> word.length() > 3 ? word.replaceFirst("(?:та|те|ът|ят|[аеиоуъяйь])+$", "") : word)
+                .collect(Collectors.joining(" "));
     }
 
     private Map<String, Meal> recipes() {

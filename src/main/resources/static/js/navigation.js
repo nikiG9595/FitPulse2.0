@@ -25,7 +25,7 @@
         layout.classList.toggle('slogan-inline', 2 * Math.max(identity.getBoundingClientRect().width, width) + slogan.getBoundingClientRect().width + 32 <= layout.clientWidth);
         document.documentElement.style.setProperty('--fitpulse-header-height',Math.ceil(nav.getBoundingClientRect().height)+'px');
     }
-    const observer = new ResizeObserver(align); [layout,identity,menu,actions,slogan].forEach(e => observer.observe(e));
+    const observer = new ResizeObserver(align); [nav,layout,identity,menu,actions,slogan].forEach(e => observer.observe(e));
     document.fonts.ready.then(align); align();
     const items = () => [...menu.querySelectorAll('a,button')].filter(e => e.getClientRects().length && !e.disabled);
     function open(value, focus) {

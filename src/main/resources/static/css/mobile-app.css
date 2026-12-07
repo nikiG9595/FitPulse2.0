@@ -348,7 +348,9 @@ body:has(.fp-mobile-tabs) main.container.page {
     border-radius: 12px;
     background: var(--fp-field);
 }
-.program-library .filter-buttons[data-filter="location"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* "Всички", "У дома", "Във фитнес", "Навън" in one row. */
+.program-library .filter-buttons[data-filter="location"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:root body .program-library .filter-buttons[data-filter="location"] button { padding-inline: 1px; font-size: 11.5px; letter-spacing: -.01em; line-height: 1.15; }
 :root body :is(.fp-goal-shortcuts a, .program-library .filter-buttons[data-filter="location"] button) {
     display: grid;
     place-items: center;
@@ -397,13 +399,20 @@ body:has(.fp-mobile-tabs) main.container.page {
     min-height: 0;
     border: 0;
     background: transparent;
+    /* theme.css paints every .btn with var(--bs-btn-bg) !important; without this the link hid the whole card. */
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
     box-shadow: none;
     color: var(--fp-accent-hover);
     transform: none;
     border-radius: inherit;
 }
 .meal-catalog-link:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
-.meal-catalog-link svg { position: absolute; inset-inline-end: 10px; top: 12px; display: block; }
+.meal-catalog-link svg { position: absolute; inset-inline-end: 10px; top: 10px; display: block; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: rgb(0 0 0 / 55%); color: #fff; }
 
 .fp-intake-host { display: block; margin-bottom: 14px; }
 .fp-my-meals > :is(.back-link, .personal-plan-section, .legacy-meal-warning),
@@ -434,17 +443,14 @@ body:has(.fp-mobile-tabs) main.container.page {
 .fp-my-programs .row { --bs-gutter-y: 8px; }
 .fp-program-picture {
     display: block; grid-row: span 3; width: 68px; height: 74px; border-radius: 10px;
-    background: var(--fp-field) url("../images/pwa/fitness-hero.jpg") 9% 28% / auto 125% no-repeat;
+    background: var(--fp-field) url("../images/pwa/fitness-hero.jpg") center 30% / cover no-repeat;
 }
-.program-library .library-card:not([hidden]) { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 4px 8px; }
-.program-library .library-card > :is(.program-category-row, .library-card-body) { grid-column: 2; min-width: 0; }
+.program-library .library-card:not([hidden]) { display: flex; flex-direction: column; gap: 4px; }
+:root body .program-library .library-card > :is(.program-category-row, .library-card-body) { min-width: 0; padding: 0 2px; }
+.program-library .library-card h2 { margin: 2px 0 0; }
 .program-library .program-type-icon { display: none; }
 .program-library .library-card h2 { font-size: 16px; }
 .program-library .library-card-actions { border-top: 0; }
-.program-library .library-card[data-location="HOME"] .fp-program-picture, .fp-program-picture.is-home {
-    background-image: url("../images/exercises/chair-squat-start.webp");
-    background-position: center; background-size: cover;
-}
 .fp-intake-date {
     display: flex; align-items: center; gap: 5px; min-width: 0;
     padding: 4px; border-radius: 12px; background: var(--fp-surface);
@@ -553,20 +559,6 @@ body:has(.fp-mobile-tabs) main.container.page {
 .fp-intake-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin-top: 3px; }
 .fp-intake-plan a { min-width: 0; max-width: 100%; }
 .fp-intake-plan a { display: inline-flex; align-items: center; min-height: 42px; color: var(--fp-accent-hover); font-size: 13px; }
-.fp-intake-meal {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 8px;
-    padding: 6px;
-}
-.fp-intake .fp-intake-meal.is-eaten { border-color: color-mix(in srgb, var(--intake-accent) 38%, var(--fp-border)); }
-.fp-intake-meal > img { width: 48px; height: 48px; object-fit: cover; border-radius: 9px; background: var(--intake-track); }
-.fp-intake-portion summary { min-height: 44px; padding: 3px 0; color: var(--fp-text); font-size: 14px; cursor: pointer; }
-.fp-intake-portion summary span { display: block; font-size: 12px; color: var(--fp-muted); }
-.fp-intake-portion :is(p, ul) { margin: 4px 0; padding: 0; color: var(--fp-muted); font-size: 12px; }
-.fp-intake-portion li { display: flex; justify-content: space-between; gap: 4px; padding-block: 2px; }
-.fp-intake-portion li span:last-child { flex: none; }
 .fp-intake-check {
     display: flex;
     align-items: center;
@@ -691,10 +683,13 @@ body:has(.fp-mobile-tabs) main.page .form-control {
 .fp-body-metrics .ui-icon { width: 15px; height: 15px; margin-right: 4px; color: var(--fp-accent-hover); }
 .fp-body-metrics small { display: block; color: var(--fp-accent-hover); }
 .fp-home-progress, .fp-home-shortcuts a, .fp-intake .fp-intake-summary { background: linear-gradient(145deg, var(--fp-field), var(--fp-surface)); }
-.nutrition-catalog .meal-catalog-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; }
-.nutrition-catalog .meal-catalog-card > :not(img) { grid-column: 2; }
-.nutrition-catalog .meal-catalog-card .meal-catalog-photo { grid-column: 1; grid-row: span 3; width: 72px; height: 80px; }
-.nutrition-catalog .meal-catalog-card > .meal-catalog-link { grid-column: auto; }
+/* Meal plan and program cards: the photo on top at full width, then the text. */
+.nutrition-catalog .meal-catalog-card { display: flex; flex-direction: column; align-items: stretch; }
+:root body :is(.nutrition-catalog .meal-catalog-card .meal-catalog-photo, .program-library .library-card .fp-program-cover) {
+    display: block; width: calc(100% + 20px); max-width: none; height: auto; aspect-ratio: 16 / 9; margin: -10px -10px 6px;
+    object-fit: cover; border-radius: 16px 16px 0 0; background: var(--fp-field);
+}
+.nutrition-catalog .meal-catalog-card :is(h2, .meal-catalog-description) { padding-inline-end: 0; }
 .program-library .fp-goal-shortcuts, .nutrition-catalog .fp-goal-shortcuts { border: 0; gap: 7px; padding: 0; background: transparent; }
 :root body :is(.program-library, .nutrition-catalog) .fp-goal-shortcuts a {
     --fp-category-image: url("../images/pwa/fitness-hero.jpg");

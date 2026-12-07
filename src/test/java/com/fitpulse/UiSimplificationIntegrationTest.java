@@ -378,28 +378,58 @@ class UiSimplificationIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(member).containsOnlyOnce("data-install-fitpulse").containsOnlyOnce("id=\"fp-install-dialog\"")
                 .contains("href=\"/programs/my\" data-mobile-tab=\"training\"", "href=\"/meal-plans/my\" data-mobile-tab=\"nutrition\"",
-                        "href=\"/progress\" data-mobile-tab=\"progress\"", "fp-mobile-home", account.getUsername(), "data-progress-url=\"/progress/data?period=90\"",
+                        "href=\"/progress\" data-mobile-tab=\"progress\"", "class=\"fp-today\"", "data-intake-everywhere", account.getUsername(), "data-progress-url=\"/progress/data?period=90\"",
                 "data-mobile-tab=\"training\"", "data-mobile-tab=\"nutrition\"");
-        mvc.perform(get("/programs").param("goal", "FAT_LOSS").with(user(account.getUsername()).roles("MEMBER")))
-                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("data-program-goal=\"FAT_LOSS\"")));
-        mvc.perform(get("/meal-plans").param("goal", "MUSCLE").with(user(account.getUsername()).roles("MEMBER")))
-                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("fp-goal-shortcuts")));
-        mvc.perform(get("/profile").with(user(account.getUsername()).roles("MEMBER")))
-                .andExpect(status().isOk());
+        // The "Цел" filter replaces the "Отслабване / Мускулна маса" tabs; places use one name everywhere.
+        String programsPage = mvc.perform(get("/programs").param("goal", "FAT_LOSS").with(user(account.getUsername()).roles("MEMBER")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(programsPage).doesNotContain("fp-goal-shortcuts", "data-program-goal", "В зала", "Моите тренировъчни програми")
+                .contains("<option value=\"FAT_LOSS\" selected=\"selected\"", ">У дома<", ">Във фитнес<", ">Навън<", ">Моите програми<");
+        String mealPlansPage = mvc.perform(get("/meal-plans").param("goal", "MUSCLE").with(user(account.getUsername()).roles("MEMBER")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(mealPlansPage).doesNotContain("fp-goal-shortcuts");
+        String profilePage = mvc.perform(get("/profile").with(user(account.getUsername()).roles("MEMBER")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(profilePage).doesNotContain("data-mobile-setting", "href=\"/profile/edit#google-link\"")
+                .containsOnlyOnce("href=\"/profile/foods\"").contains("href=\"/profile/edit#account-settings\"", "profile-tool-wide-only");
+        assertThat(mvc.perform(get("/profile/edit").with(user(account.getUsername()).roles("MEMBER"))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+                .contains("id=\"account-settings\"", "id=\"password-settings\"");
         mvc.perform(get("/manifest.webmanifest")).andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/manifest+json"))
                 .andExpect(jsonPath("$.display").value("standalone"));
         mvc.perform(get("/service-worker.js")).andExpect(status().isOk());
+        mvc.perform(get("/css/fitpulse-modern.css")).andExpect(status().isOk());
+        mvc.perform(get("/css/fonts/manrope-cyrillic.woff2")).andExpect(status().isOk());
         mvc.perform(get("/images/pwa/icon-512.png")).andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("image/png"));
         mvc.perform(get("/progress/data")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test void outdoorProgramsAreLabelledAndFilterableInTheLibrary() throws Exception {
+        var program = new ProgramTemplate();
+        program.setName("От 0 до 5 км бягане 8 седмици");
+        program.setDescription("Постепенен преход от ходене към бягане.");
+        program.setGoal(FitnessGoal.ENDURANCE);
+        program.setExperience(ExperienceLevel.BEGINNER);
+        program.setLocation(TrainingLocation.OUTDOOR);
+        program.setTrainingDays(4);
+        entityManager.persist(program);
+        assertThat(program.getPlaceLabel()).isEqualTo("Навън");
+        String library = mvc.perform(get("/programs").param("location", "OUTDOOR").with(user(account.getUsername()).roles("MEMBER")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(library).contains("data-value=\"OUTDOOR\" aria-pressed=\"true\"", "От 0 до 5 км бягане 8 седмици", ">Навън<");
+        String english = mvc.perform(get("/programs").cookie(new jakarta.servlet.http.Cookie("fitpulse-language", "en"))
+                        .with(user(account.getUsername()).roles("MEMBER")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(english).contains("Couch to 5K in 8 Weeks", "Outdoors");
     }
 
     @Test void languageCookieSelectsEnglishWithoutTranslatingProfileContent() throws Exception {
         var english = new jakarta.servlet.http.Cookie("fitpulse-language", "en");
         String home = mvc.perform(get("/")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(home).contains("lang=\"bg\"", "Започни сега", ">EN</button>");
+        assertThat(home).contains("lang=\"bg\"", "Започни безплатно", ">EN</button>");
 
         String about = mvc.perform(get("/about").cookie(english))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
@@ -495,14 +525,12 @@ class UiSimplificationIntegrationTest {
     @Test void homeAndAboutOfferTheExpectedLinksForGuestsAndMembers() throws Exception {
         var guestHome = mvc.perform(get("/")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(guestHome).contains("href=\"/register?returnTo=", "href=\"/about\">Научи повече",
-                "href=\"/support\"", "Откривай. Планирай. <span class=\"nav-slogan-accent\">Напредвай.");
-        assertThat(guestHome.indexOf("id=\"home-slogan\"")).isBetween(guestHome.indexOf("<nav "), guestHome.indexOf("</nav>"));
-        assertThat(guestHome).containsOnlyOnce("id=\"home-slogan\"");
+        assertThat(guestHome).contains("href=\"/register?returnTo=", "href=\"/support\"", "<h1 id=\"landing-title\">Тренировки и хранене, нагласени за теб</h1>")
+                .containsOnlyOnce("<h1");
 
         var memberHome = mvc.perform(get("/").with(user(account.getUsername()).roles("MEMBER")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(memberHome).contains("href=\"/profile\">Започни сега").doesNotContain("href=\"/register");
+        assertThat(memberHome).contains("class=\"fp-today\"", "href=\"/meal-plans/my\"").doesNotContain("href=\"/register", "fp-landing");
 
         var about = mvc.perform(get("/about")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
@@ -885,5 +913,26 @@ class UiSimplificationIntegrationTest {
         org.mockito.Mockito.when(gyms.newCommentCount()).thenReturn(1L);assertThat(advice.adminTaskIndicator(admin).getAsBoolean()).isTrue();
         org.mockito.Mockito.when(gyms.newCommentCount()).thenReturn(0L);org.mockito.Mockito.when(gyms.reportCount()).thenReturn(1L);assertThat(advice.adminTaskIndicator(admin).getAsBoolean()).isTrue();
         org.mockito.Mockito.when(gyms.reportCount()).thenReturn(0L);assertThat(advice.adminTaskIndicator(admin).getAsBoolean()).isFalse();
+    }
+
+    @Test void guestHomeIsALandingPageWithOnlySignInAndThemeInTheTopBar() throws Exception {
+        String bg = mvc.perform(get("/")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String bar = bg.substring(bg.indexOf("<nav "), bg.indexOf("</nav>"));
+        assertThat(bar).contains("class=\"container fp-landing-bar\"", "href=\"/login?returnTo=", ">Вход<", "data-theme-toggle")
+                .doesNotContain("/register", "href=\"/about\"", "data-install-fitpulse", "id=\"fitpulse-menu-toggle\"", "id=\"fitpulse-menu\"", "data-language-toggle", "nav-slogan");
+        assertThat(bg).contains("Програми за дома и фитнеса, хранителен режим със заменки и проследяване на прогреса — безплатно.",
+                        "Безплатна бета версия", "Какво получаваш", "Как работи", "Фитнеси в Русе", "href=\"/gyms?city=ruse\"",
+                        "Безплатно ли е?", "Трябва ли ми фитнес?", "За начинаещи ли е?", "Инсталирай на телефона", "iPhone", "Android",
+                        "/images/landing/screen-today.webp", "/images/landing/screen-training.webp", "/images/landing/screen-nutrition.webp")
+                .containsOnlyOnce("data-install-fitpulse").containsOnlyOnce("data-language-toggle")
+                .contains("href=\"/register?returnTo=/profile\" data-fixed-return>Започни безплатно</a>");
+        for (String image : List.of("screen-today", "screen-training", "screen-nutrition"))
+            mvc.perform(get("/images/landing/" + image + ".webp")).andExpect(status().isOk());
+        String en = mvc.perform(get("/").cookie(new jakarta.servlet.http.Cookie("fitpulse-language", "en"))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(en).contains("Workouts and nutrition tailored to you", "Start for free", "Free beta version", "What you get", "How it works",
+                "Gyms in Ruse", "Is it free?", "Do I need a gym?", "Is it for beginners?", "Install on your phone", ">Sign in<")
+                .doesNotContain("Започни безплатно", "Фитнеси в Русе", "??landing");
     }
 }

@@ -1,12 +1,15 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `fitpulse-static-${scope.pathname}-`;
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const assets = new Map(Object.entries({
     'css/bootstrap-5.3.3.min.css': 'text/css',
     'css/style.css': 'text/css',
     'css/theme.css': 'text/css',
     'css/fitpulse-2.css': 'text/css',
     'css/mobile-app.css': 'text/css',
+    'css/fitpulse-modern.css': 'text/css',
+    'css/fonts/manrope-cyrillic.woff2': /^(?:font\/woff2|application\/font-woff2|application\/octet-stream)$/,
+    'css/fonts/manrope-latin.woff2': /^(?:font\/woff2|application\/font-woff2|application\/octet-stream)$/,
     'js/mobile-app.js': /^(?:text|application)\/javascript$/,
     'images/pwa/fitness-hero.jpg': 'image/jpeg',
     'images/pwa/icon-192.png': 'image/png',
