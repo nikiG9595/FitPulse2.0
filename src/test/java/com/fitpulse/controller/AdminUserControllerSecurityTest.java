@@ -29,12 +29,38 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 @WebMvcTest(AdminUserController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, com.fitpulse.config.UiText.class})
 class AdminUserControllerSecurityTest {
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
+    private com.fitpulse.service.SupportRateLimiter supportRateLimiter;
+
+    @MockitoBean
+    private com.fitpulse.config.AuthReturnNavigation authReturnNavigation;
+
+    @MockitoBean
+    private com.fitpulse.service.GymDirectoryService gymDirectoryService;
+
+    @MockitoBean
+    private com.fitpulse.service.SupportService supportService;
+
+    @MockitoBean(name = "googleLogin")
+    private com.fitpulse.config.GoogleLogin googleLogin;
+
+    @MockitoBean(name = "profilePhotos")
+    private com.fitpulse.service.ProfilePhotos profilePhotos;
+
+    @org.junit.jupiter.api.BeforeEach
+    void redirectGuestsToLogin() throws Exception {
+        org.mockito.Mockito.doAnswer(call -> {
+            call.<jakarta.servlet.http.HttpServletResponse>getArgument(1).sendRedirect("http://localhost/login");
+            return null;
+        }).when(authReturnNavigation).beginAuthentication(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @MockitoBean(name = "userServiceImpl")
     private UserService userService;
 
     @Test
