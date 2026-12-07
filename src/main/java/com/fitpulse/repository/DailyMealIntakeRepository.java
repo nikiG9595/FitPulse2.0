@@ -9,4 +9,5 @@ import java.util.List;
 
 public interface DailyMealIntakeRepository extends JpaRepository<DailyMealIntake, Long> {
     List<DailyMealIntake> findAllByUserAndPlanIdAndIntakeDate(User user, Long planId, LocalDate intakeDate);
+    List<DailyMealIntake> findAllByUserAndIntakeDate(User user, LocalDate intakeDate);
 }

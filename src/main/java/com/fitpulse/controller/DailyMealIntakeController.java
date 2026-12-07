@@ -20,9 +20,11 @@ public class DailyMealIntakeController {
     }
 
     @GetMapping
-    public String today(Model model, jakarta.servlet.http.HttpServletResponse response) {
+    public String today(Model model, jakarta.servlet.http.HttpServletResponse response,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) Long historyPlan) {
         response.setHeader("Cache-Control", "no-store");
-        model.addAttribute("intake", intake.today());
+        model.addAttribute("intake", intake.onDate(date, historyPlan));
         return "fragments/daily-intake :: card";
     }
 

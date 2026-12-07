@@ -1,6 +1,44 @@
 <th:block xmlns:th="http://www.thymeleaf.org">
     <section th:fragment="card" class="fp-intake" aria-labelledby="daily-intake-title"
              th:with="planned=${intake.planned}, consumed=${intake.consumed}">
+        <div class="fp-intake-date">
+            <button type="button" th:data-intake-day="${intake.date.minusDays(1)}" th:aria-label="#{mobile.previous.day}">‹</button>
+            <div><strong th:text="${#temporals.format(intake.date, 'EEEE, d MMMM yyyy', #locale)}"></strong></div>
+            <label class="fp-intake-calendar">
+                <svg th:replace="~{fragments/icons :: icon('calendar')}"></svg>
+                <input type="date" id="fp-intake-calendar" data-intake-date th:value="${intake.date}" th:max="${intake.today}"
+                       th:lang="${#locale.language}" th:aria-label="#{ui.date}">
+            </label>
+            <button type="button" th:data-intake-day="${intake.date.plusDays(1)}" th:disabled="${intake.date == intake.today}" th:aria-label="#{mobile.next.day}">›</button>
+        </div>
+        <section class="fp-intake-management" th:if="${intake.date == intake.today and #lists.size(intake.choices) > 1}"
+                 aria-labelledby="fp-intake-manage-title">
+            <h2 id="fp-intake-manage-title">[[#{mobile.manage.plans}]]</h2>
+            <form id="fp-intake-keep" data-intake-select th:action="@{/meal-plans/intake/plan}" method="post"
+                  th:data-confirm="#{mobile.keep.one.plan.confirm}"></form>
+            <p id="fp-intake-keep-help">[[#{mobile.keep.one.plan}]]</p>
+            <ul aria-labelledby="fp-intake-keep-help">
+                <li th:each="plan : ${intake.choices}">
+                    <label>
+                        <input type="radio" name="planId" form="fp-intake-keep" th:value="${plan.id}" required>
+                        <span th:text="${@uiText.mealCopyName(plan)}"></span>
+                    </label>
+                    <form method="post" th:action="@{/meal-plans/my/{id}/remove(id=${plan.id})}"
+                          th:data-confirm="#{mobile.end.plan.confirm}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">[[#{action.delete}]]</button>
+                    </form>
+                </li>
+            </ul>
+            <button form="fp-intake-keep" type="submit" class="btn btn-outline-light">[[#{action.save}]]</button>
+        </section>
+        <label class="fp-intake-history" th:if="${intake.date != intake.today and !intake.historical.isEmpty() and (intake.historical.size() > 1 or intake.plan == null)}">
+            [[#{mobile.meal.history}]]
+            <select data-intake-history class="form-select">
+                <option value="" th:selected="${intake.plan == null}">[[#{mobile.intake.my.plan}]]</option>
+                <option th:each="old : ${intake.historical}" th:value="${old.id}" th:selected="${intake.plan != null and intake.plan.id == old.id}"
+                        th:text="${@uiText.mealCopyName(old)}"></option>
+            </select>
+        </label>
         <div class="fp-intake-summary" th:if="${intake.plan != null}"
              th:with="percent=${planned.calories > 0 ? consumed.calories / planned.calories * 100 : 0}">
             <div class="fp-intake-ring" aria-hidden="true"
@@ -9,7 +47,6 @@
             </div>
             <div>
                 <h2 id="daily-intake-title">[[#{mobile.intake.title}]]</h2>
-                <time th:datetime="${intake.date}" th:text="${#temporals.format(intake.date,'EEEE, d MMMM')}"></time>
                 <p class="fp-intake-energy" aria-live="polite"><strong>[[${#numbers.formatDecimal(consumed.calories,1,0)}]]</strong>
                     / [[${#numbers.formatDecimal(planned.calories,1,0)}]] [[#{mobile.intake.kcal}]]</p>
                 <p class="fp-intake-remaining">[[#{mobile.intake.remaining}]]
@@ -20,7 +57,15 @@
             <svg th:replace="~{fragments/icons :: icon('utensils')}"></svg>
             <div><h2 id="daily-intake-title">[[#{mobile.intake.title}]]</h2>
                 <p>[[#{mobile.intake.empty}]]</p>
-                <a class="btn btn-pulse" href="#meal-plan-catalog">[[#{mobile.intake.choose}]]</a>
+                <a class="btn btn-pulse" th:href="@{/meal-plans}">[[#{mobile.intake.choose}]]</a>
+            </div>
+        </div>
+        <div th:if="${intake.plan == null and intake.previousPortions > 0}" class="fp-intake-summary">
+            <div><h3>[[#{mobile.logged.intake}]]</h3>
+                <p class="fp-intake-energy"><strong>[[${#numbers.formatDecimal(consumed.calories,1,0)}]]</strong> [[#{mobile.intake.kcal}]]</p>
+                <p class="fp-intake-note">[[#{ui.protein}]] [[${#numbers.formatDecimal(consumed.protein,1,0)}]] ·
+                    [[#{ui.carbohydrates}]] [[${#numbers.formatDecimal(consumed.carbs,1,0)}]] ·
+                    [[#{ui.fat}]] [[${#numbers.formatDecimal(consumed.fat,1,0)}]] [[#{mobile.intake.grams}]]</p>
             </div>
         </div>
         <th:block th:if="${intake.plan != null}">
@@ -30,28 +75,41 @@
                 <div th:replace="~{fragments/daily-intake :: macro(#{ui.fat}, 'drop', ${consumed.fat}, ${planned.fat})}"></div>
             </dl>
             <div class="fp-intake-plan">
-                <h3>[[#{mobile.intake.my.plan}]]</h3>
-                <form th:if="${#lists.size(intake.choices) > 1}" th:action="@{/meal-plans/intake/plan}" method="post">
-                    <select class="form-select" name="planId" id="fp-intake-plan" th:aria-label="#{mobile.intake.my.plan}">
-                        <option th:each="plan : ${intake.choices}" th:value="${plan.id}"
-                                th:selected="${plan.id == intake.plan.id}" th:text="${@uiText.mealCopyName(plan)}"></option>
-                    </select>
-                </form>
-                <a th:unless="${#lists.size(intake.choices) > 1}" th:href="@{/meal-plans/my/{id}(id=${intake.plan.id})}"
+                <a th:if="${intake.plan.listed and intake.plan.weeklyMenu != null}" th:href="@{/meal-plans/my/{id}(id=${intake.plan.id})}"
                    th:text="${@uiText.mealCopyName(intake.plan)}"></a>
+                <a th:if="${intake.plan.listed and intake.plan.weeklyMenu == null}" th:href="|#fp-legacy-meal-${intake.plan.id}|"
+                   th:text="${@uiText.mealCopyName(intake.plan)}"></a>
+                <span th:unless="${intake.plan.listed}" th:text="${@uiText.mealCopyName(intake.plan)}"></span>
+            </div>
+            <div class="fp-intake-actions" th:if="${intake.date == intake.today and intake.plan.listed}">
+                <a th:if="${intake.plan.weeklyMenu != null}" th:href="@{/meal-plans/my/{id}/shopping(id=${intake.plan.id},from=${intake.date},days=${intake.date.dayOfWeek.value})}">[[#{ui.shopping.list}]]</a>
+                <form th:if="${#lists.size(intake.choices) == 1}" method="post" th:action="@{/meal-plans/my/{id}/remove(id=${intake.plan.id})}"
+                      th:data-confirm="#{mobile.end.plan.confirm}">
+                    <button type="submit">[[#{mobile.end.plan}]]</button>
+                </form>
             </div>
             <p class="fp-intake-note" th:if="${intake.previousPortions > 0}">[[#{mobile.intake.previous.portions}]]</p>
             <p class="fp-intake-note" th:if="${#lists.isEmpty(intake.meals)}">[[#{mobile.intake.no.meals}]]</p>
             <article th:each="item : ${intake.meals}" class="fp-intake-meal" th:classappend="${item.eaten ? 'is-eaten' : ''}">
                 <img loading="lazy" decoding="async" width="52" height="52" alt="" th:src="@{${item.meal.image}}">
-                <details class="fp-intake-portion" th:id="'fp-intake-portion-' + ${item.index}">
+                <details class="fp-intake-portion" th:id="'fp-intake-portion-' + ${item.index} + '-' + ${item.revision}"
+                         th:data-intake-meal="${item.eaten ? null : item.index}"
+                         th:with="editable=${intake.canReplace and !item.eaten}">
                     <summary><strong th:text="${@uiText.catalog(item.meal.label)}"></strong>
                         <span>[[${#numbers.formatDecimal(item.totals.calories,1,0)}]] [[#{mobile.intake.kcal}]]</span></summary>
                     <p th:text="${@uiText.catalog(item.meal.name)}"></p>
-                    <ul><li th:each="food : ${item.meal.ingredients}">
+                    <ul><li th:each="food, ingredient : ${item.meal.ingredients}">
                         <span th:text="${@uiText.catalog(food.name)}"></span>
-                        <span>[[${#numbers.formatDecimal(food.grams,1,1)}]] [[#{mobile.intake.grams}]]</span>
+                        <span th:text="${@uiText.quantity(food)}"></span>
+                        <a th:if="${editable}" class="replacement-swap" data-replacement-link
+                           th:href="@{/meal-plans/my/{id}/substitutions(id=${intake.plan.id},date=${intake.date},meal=${item.index},item=${ingredient.index})}"
+                           th:aria-label="#{replacement.product.named(${@uiText.catalog(food.name)})}">
+                            <svg th:replace="~{fragments/icons :: icon('swap')}"></svg>
+                        </a>
                     </li></ul>
+                    <a th:if="${editable}" class="replacement-meal-link" data-replacement-link
+                       th:href="@{/meal-plans/my/{id}/meal-replacements(id=${intake.plan.id},date=${intake.date},meal=${item.index})}">[[#{ui.replace.meal}]]</a>
+                    <p class="replacement-note" th:if="${item.eaten and intake.canReplace}">[[#{replacement.eaten}]]</p>
                 </details>
                 <form th:action="@{/meal-plans/intake/meal}" method="post">
                     <input type="hidden" name="planId" th:value="${intake.plan.id}">
@@ -60,7 +118,7 @@
                     <input type="hidden" name="revision" th:value="${item.revision}">
                     <label class="fp-intake-check">
                         <input type="checkbox" name="eaten" value="true" th:checked="${item.eaten}"
-                               th:id="'fp-intake-eaten-' + ${item.index}"
+                               th:id="'fp-intake-eaten-' + ${item.index} + '-' + ${item.revision}"
                                th:aria-label="#{mobile.intake.eaten.meal(${@uiText.catalog(item.meal.label)})}">
                         <span>[[#{mobile.intake.eaten}]]</span>
                     </label>

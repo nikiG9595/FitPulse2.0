@@ -1,0 +1,13 @@
+<dialog th:fragment="sheet" class="replacement-dialog" data-replacement-dialog th:aria-label="#{replacement.title}"
+        th:data-error="#{replacement.error}" th:data-loading="#{replacement.loading}">
+    <header>
+        <button type="button" class="replacement-close" data-replacement-close th:aria-label="#{replacement.close}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+        </button>
+    </header>
+    <p class="replacement-feedback" data-replacement-feedback role="status" hidden></p>
+    <div data-replacement-content></div>
+</dialog>
+

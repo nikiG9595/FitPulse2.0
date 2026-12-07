@@ -117,7 +117,7 @@ public class MealPersonalizationService {
         return new WeeklyMenu.Day(day.title(),List.copyOf(meals));
     }
     private static double energy(WeeklyMenu.Day day){return 4*day.protein()+4*day.carbs()+9*day.fat();}
-    private static double portionCap(WeeklyMenu.Ingredient i){
+    static double portionCap(WeeklyMenu.Ingredient i){
         String name=i.name().toLowerCase(Locale.ROOT),state=i.state().toLowerCase(Locale.ROOT);
         if(name.contains("зехтин")||name.contains("олио"))return 20;
         if(name.contains("сметана"))return 120;

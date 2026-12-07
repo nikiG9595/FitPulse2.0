@@ -56,6 +56,11 @@ public class UiText {
     }
 
     public String catalog(String source) {
+        String prefix = "Личен вариант на ";
+        if (source != null && source.startsWith(prefix)) {
+            return messages.getMessage("replacement.personal.version",
+                    new Object[]{translate(source.substring(prefix.length()), catalogKeys)}, LocaleContextHolder.getLocale());
+        }
         return translate(source, catalogKeys);
     }
 

@@ -65,7 +65,7 @@ public class ProgramController {
     @PostMapping("/meal-plans/my/{id}/remove")
     public String removeMeal(@PathVariable Long id, org.springframework.web.servlet.mvc.support.RedirectAttributes flash) {
         service.removeMeal(id);
-        flash.addFlashAttribute("success", "Личният режим, редакциите и списъкът му за пазаруване са окончателно изтрити.");
+        flash.addFlashAttribute("success", "Хранителният режим е прекратен. Историята на дневния прием е запазена.");
         return "redirect:/meal-plans/my";
     }
 

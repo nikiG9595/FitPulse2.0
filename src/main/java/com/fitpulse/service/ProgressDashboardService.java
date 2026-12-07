@@ -20,12 +20,14 @@ public class ProgressDashboardService {
     public ProgressDashboardService(ProgressService progress,UserService users,BodyMeasurementRepository measurements,WorkoutSetRepository sets,WorkoutLogRepository logs,WorkoutEventRepository events){this.progress=progress;this.users=users;this.measurements=measurements;this.sets=sets;this.logs=logs;this.events=events;}
     public record Point(LocalDate date,BigDecimal value){}
     public record Lift(String key,String name,BigDecimal last,BigDecimal best,List<Point> points){}
-    public record Dashboard(BigDecimal current,LocalDate lastDate,BigDecimal change,long completed,int records,List<Point> weights,Map<String,List<Point>> body,List<Lift> lifts){}
+    public record Dashboard(BigDecimal current,LocalDate lastDate,BigDecimal change,BigDecimal initialChange,BigDecimal latestWeight,LocalDate latestWeightDate,long completed,int records,List<Point> weights,Map<String,List<Point>> body,List<Lift> lifts){}
     public record Measurement(Long id,String type,String label,LocalDate date,BigDecimal value){}
     public List<Measurement> history(){return measurements.findAllByUserOrderByRecordedAtDesc(users.getCurrentUser()).stream().sorted(Comparator.comparing(BodyMeasurement::getRecordedAt).thenComparing(BodyMeasurement::getId)).map(m->new Measurement(m.getId(),m.getType(),TYPES.get(m.getType()),m.getRecordedAt(),m.getValue())).toList();}
     public Dashboard data(String period){
-        LocalDate from=switch(period){case "30"->LocalDate.now().minusDays(29);case "90"->LocalDate.now().minusDays(89);case "365"->LocalDate.now().minusYears(1);case "all"->LocalDate.MIN;default->throw new FitPulseException("Избери валиден период.");};
-        User user=users.getCurrentUser();List<ProgressResponse> weights=progress.getCurrentUserProgress().stream().filter(w->!w.recordedAt().isBefore(from) && !w.recordedAt().isAfter(LocalDate.now())).sorted(Comparator.comparing(ProgressResponse::recordedAt).reversed().thenComparing(ProgressResponse::id,Comparator.reverseOrder())).toList();
+        LocalDate from=switch(period){case "7"->LocalDate.now().minusDays(6);case "30"->LocalDate.now().minusDays(29);case "90"->LocalDate.now().minusDays(89);case "365"->LocalDate.now().minusYears(1);case "all"->LocalDate.MIN;default->throw new FitPulseException("Избери валиден период.");};
+        User user=users.getCurrentUser();List<ProgressResponse> allWeights=progress.getCurrentUserProgress().stream().filter(w->!w.recordedAt().isAfter(LocalDate.now())).sorted(Comparator.comparing(ProgressResponse::recordedAt).reversed().thenComparing(ProgressResponse::id,Comparator.reverseOrder())).toList();
+        List<ProgressResponse> weights=allWeights.stream().filter(w->!w.recordedAt().isBefore(from)).toList();
+        BigDecimal initialChange=allWeights.size()<2?null:allWeights.getFirst().weight().subtract(allWeights.getLast().weight());
         BigDecimal current=weights.isEmpty()?null:weights.get(0).weight();LocalDate lastDate=weights.isEmpty()?null:weights.get(0).recordedAt();
         BigDecimal change=weights.isEmpty()?null:current.subtract(weights.get(weights.size()-1).weight());
         List<Point> points=weights.stream().filter(w->!w.recordedAt().isBefore(from)).sorted(Comparator.comparing(ProgressResponse::recordedAt)).map(w->new Point(w.recordedAt(),w.weight())).toList();
@@ -38,7 +40,7 @@ public class ProgressDashboardService {
             for(var set:entry.getValue()){best=best.max(set.getWeight());LocalDate date=set.getWorkoutLog().getPerformedAt().toLocalDate();if(!date.isBefore(from))daily.merge(date,set.getWeight(),BigDecimal::max);}
             var series=daily.entrySet().stream().map(e->new Point(e.getKey(),e.getValue())).toList();lifts.add(new Lift(entry.getKey(),name,series.isEmpty()?null:series.get(series.size()-1).value(),best,series));
         }
-        lifts.sort(Comparator.comparing(Lift::name));return new Dashboard(current,lastDate,change,completed.size(),lifts.size(),points,body,lifts);
+        lifts.sort(Comparator.comparing(Lift::name));return new Dashboard(current,lastDate,change,initialChange,allWeights.isEmpty()?null:allWeights.getFirst().weight(),allWeights.isEmpty()?null:allWeights.getFirst().recordedAt(),completed.size(),lifts.size(),points,body,lifts);
     }
     public BodyMeasurementForm form(Long id){var entry=measurements.findByIdAndUser(id,users.getCurrentUser()).orElseThrow(()->new FitPulseException("Измерването не е намерено."));var form=new BodyMeasurementForm();form.setId(entry.getId());form.setType(entry.getType());form.setValue(entry.getValue());form.setRecordedAt(entry.getRecordedAt());return form;}
     @Transactional public void save(BodyMeasurementForm form){

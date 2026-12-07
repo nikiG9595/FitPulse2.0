@@ -6,14 +6,9 @@
 <main class="container page library-page nutrition-catalog">
     <div class="alert alert-warning" th:if="${error}" th:text="${@uiText.label(error)}" role="alert"></div>
     <header class="library-header">
-        <div><span class="eyebrow">[[#{ui.eat.with.purpose}]]</span><h1><span class="fp-desktop-label">[[#{nav.meals}]]</span><span class="fp-mobile-only">[[#{mobile.nutrition}]]</span></h1></div>
-        <a class="btn btn-outline-dark" th:href="@{/meal-plans/my}">[[#{ui.my.meal.plans}]] <span aria-hidden="true">↗</span></a>
+        <div><span class="eyebrow">[[#{ui.eat.with.purpose}]]</span><h1>[[#{nav.meals}]]</h1></div>
+        <a class="btn btn-outline-dark fp-desktop-label" th:href="@{/meal-plans/my}">[[#{ui.my.meal.plans}]] <span aria-hidden="true">↗</span></a>
     </header>
-    <div class="fp-mobile-only fp-intake-host" th:data-intake-url="@{/meal-plans/intake}">
-        <div data-intake-content></div>
-        <p class="fp-intake-note" data-intake-status role="status" hidden>[[#{mobile.intake.error}]]</p>
-        <button type="button" class="btn btn-outline-light" data-intake-retry hidden>[[#{mobile.intake.retry}]]</button>
-    </div>
     <div class="fp-mobile-only fp-goal-shortcuts" id="meal-plan-catalog" th:aria-label="#{ui.goal}">
         <a th:href="@{/meal-plans(goal='FAT_LOSS')}" th:classappend="${goal != null and goal.name() == 'FAT_LOSS'} ? 'is-selected'" th:attr="aria-current=${goal != null and goal.name() == 'FAT_LOSS'} ? 'true' : null">[[#{mobile.fat.loss}]]</a>
         <a th:href="@{/meal-plans(goal='MUSCLE')}" th:classappend="${goal != null and goal.name() == 'MUSCLE'} ? 'is-selected'" th:attr="aria-current=${goal != null and goal.name() == 'MUSCLE'} ? 'true' : null">[[#{mobile.muscle}]]</a>
@@ -30,16 +25,23 @@
         <button class="btn btn-pulse" type="submit">[[#{ui.show.meal.plans}]]</button>
     </form>
     <div class="library-results"><p><strong th:text="${#lists.size(mealTemplates)}"></strong> <span>[[#{ui.meal.plans.2}]]</span><span th:if="${goal!=null}" th:text="' · '+${@uiText.label(goal.displayName)}"></span></p><a class="link-pulse" th:if="${goal!=null}" th:href="@{/meal-plans}">[[#{ui.clear.filters}]]</a></div>
-    <div class="empty-state fit-card" th:if="${#lists.isEmpty(mealTemplates)}"><span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('search')}"></svg></span><h2>[[#{ui.no.meal.plans.found}]]</h2><p th:text="${total==0?#messages.msg('ui.no.meal.plans.are.currently.published.browse'):#messages.msg('ui.choose.another.goal')}"></p><a class="btn btn-outline-dark" th:href="${total==0}?@{/meal-plans/my}:@{/meal-plans}" th:text="${total==0?#messages.msg('ui.my.meal.plans.2'):#messages.msg('ui.all.meal.plans')}"></a></div>
+    <div class="empty-state fit-card" th:if="${#lists.isEmpty(mealTemplates)}"><span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('search')}"></svg></span><h2>[[#{ui.no.meal.plans.found}]]</h2><p th:text="${total==0?#messages.msg('ui.no.meal.plans.are.currently.published.browse'):#messages.msg('ui.choose.another.goal')}"></p><a class="btn btn-outline-dark" th:classappend="${total == 0 ? 'fp-desktop-label' : ''}" th:href="${total==0}?@{/meal-plans/my}:@{/meal-plans}" th:text="${total==0?#messages.msg('ui.my.meal.plans.2'):#messages.msg('ui.all.meal.plans')}"></a></div>
     <section class="library-grid" th:aria-label="#{ui.ready.made.meal.plans}" th:unless="${#lists.isEmpty(mealTemplates)}">
-        <article class="library-card meal-catalog-card" th:each="m:${mealTemplates}"><img class="meal-catalog-photo" th:src="@{${mealCovers[m.id]}}" th:alt="${@uiText.catalog(m.displayName)}" th:data-fallback="@{${mealFallbackCovers[m.id]}}" onerror="this.onerror=null;this.src=this.dataset.fallback;" loading="lazy">
+        <article class="library-card meal-catalog-card" th:each="m:${mealTemplates}" th:with="savedId=${myMealLinks[m.id]}"><img class="meal-catalog-photo" th:src="@{${mealCovers[m.id]}}" th:alt="${@uiText.catalog(m.displayName)}" th:data-fallback="@{${mealFallbackCovers[m.id]}}" onerror="this.onerror=null;this.src=this.dataset.fallback;" loading="lazy">
             <span class="eyebrow" th:text="${@uiText.label(m.goal.displayName)}"></span>
             <h2 th:text="${@uiText.catalog(m.displayName)}"></h2>
             <p class="meal-catalog-description" th:text="${@uiText.catalog(m.displayDescription)}"></p>
-            <a class="btn btn-outline-dark" th:unless="${myMealLinks.containsKey(m.id)}" th:href="@{/meal-plans/{id}(id=${m.id})}">[[#{ui.view}]]</a><a class="btn btn-pulse" th:if="${myMealLinks.containsKey(m.id)}" th:href="@{/meal-plans/my/{id}(id=${myMealLinks[m.id]})}">[[#{ui.open.my.plan}]]</a>
+            <a class="btn meal-catalog-link" th:classappend="${savedId == null ? 'btn-outline-dark' : 'btn-pulse'}"
+               th:href="${savedId == null} ? @{/meal-plans/{id}(id=${m.id})} : @{/meal-plans/my/{id}(id=${savedId})}"
+               th:aria-label="${#messages.msg(savedId == null ? 'ui.view' : 'ui.open.my.plan') + ' · ' + @uiText.catalog(m.displayName)}">
+                <span class="fp-desktop-label" th:text="${#messages.msg(savedId == null ? 'ui.view' : 'ui.open.my.plan')}"></span>
+                <svg class="fp-mobile-only" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+            </a>
         </article>
     </section>
     <aside class="library-footnote"><svg th:replace="~{fragments/icons :: icon('meal')}"></svg><p>[[#{ui.meal.plans.are.general.examples.see.each}]]</p></aside>
 </main>
-<script th:src="@{/js/daily-intake.js}" defer></script>
 <div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

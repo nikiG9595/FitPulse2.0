@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `fitpulse-static-${scope.pathname}-`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const assets = new Map(Object.entries({
     'css/bootstrap-5.3.3.min.css': 'text/css',
     'css/style.css': 'text/css',

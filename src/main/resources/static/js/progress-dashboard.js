@@ -5,6 +5,14 @@
     const period = document.getElementById('progress-period');
     const bodyType = document.getElementById('body-type');
     const error = document.getElementById('progress-error');
+    const mobile = window.matchMedia('(max-width: 767px)');
+    const bodyMetrics = dashboard.querySelector('[data-mobile-body-metrics]');
+    function updatePeriods() {
+        const seven = period.querySelector('[value="7"]');
+        if (seven) seven.hidden = !mobile.matches;
+        period.querySelector('[value="365"]').hidden = mobile.matches;
+        if (period.selectedOptions[0]?.hidden) { period.value = '30'; load(); }
+    }
     const number = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 2});
     const date = value => new Date(value + 'T12:00:00').toLocaleDateString(document.documentElement.lang);
     const charts = {};
@@ -50,6 +58,38 @@
         graph('weight', data.weights, messages['ui.kilograms'], messages['ui.weight']);
         body();
     }
+    function renderCurrentWeight() {
+        const weight = mobile.matches ? data.latestWeight : data.current;
+        const when = mobile.matches ? data.latestWeightDate : data.lastDate;
+        text('current-weight', weight == null ? '—' : number.format(weight) + messages['ui.kg']);
+        text('weight-date', when ? date(when) : messages['ui.no.measurement']);
+    }
+    function renderWeightChange() {
+        const change = mobile.matches ? data.initialChange : data.change;
+        text('weight-change', change == null ? '—' : (Number(change) > 0 ? '+' : '') + number.format(change) + messages['ui.kg']);
+    }
+    function renderBodyMetrics() {
+        if (!bodyMetrics || !mobile.matches) return;
+        bodyMetrics.replaceChildren();
+        [...bodyType.options].forEach(option => {
+            const points = data.body[option.value] || [];
+            if (!points.length) return;
+            const last = Number(points.at(-1).value);
+            const change = points.length > 1 ? last - Number(points.at(-2).value) : null;
+            const card = document.createElement('button');
+            card.type = 'button';
+            const icon = document.getElementById('fp-body-metric-icon');
+            if (icon) card.append(icon.content.cloneNode(true));
+            card.append(metric(option.textContent, number.format(last) + ' ' + messages['ui.centimeters']));
+            if (change != null) {
+                const delta = document.createElement('small');
+                delta.textContent = (change > 0 ? '+' : '') + number.format(change) + ' ' + messages['ui.centimeters'];
+                card.append(delta);
+            }
+            card.addEventListener('click', () => { bodyType.value = option.value; body(); document.getElementById('body-sizes').scrollIntoView(); });
+            bodyMetrics.append(card);
+        });
+    }
     async function load() {
         histories.forEach(history=>history.reset());
         request?.abort(); request = new AbortController();
@@ -61,10 +101,10 @@
             const nextData = await response.json();
             if(activeRequest!==request || activeRequest.signal.aborted)return;
             data = nextData; error.hidden = true;
-            text('current-weight', data.current == null ? '—' : number.format(data.current) + messages['ui.kg']);
-            text('weight-date', data.lastDate ? date(data.lastDate) : messages['ui.no.measurement']);
-            text('weight-change', data.change == null ? '—' : (Number(data.change) > 0 ? '+' : '') + number.format(data.change) + messages['ui.kg']);
+            renderCurrentWeight();
+            renderWeightChange();
             renderCharts();
+            renderBodyMetrics();
             const metrics = document.getElementById('weight-metrics'); metrics.replaceChildren();
             if (data.weights.length) {
                 const values = data.weights.map(p => Number(p.value));
@@ -91,5 +131,7 @@
         return {reset(){limit=5;render();}};
     });
     document.addEventListener('fitpulse:themechange', renderCharts);
-    period.addEventListener('change', load); bodyType.addEventListener('change', body); load();
+    period.addEventListener('change', load); bodyType.addEventListener('change', body);
+    mobile.addEventListener('change', () => { updatePeriods(); if (data) { renderBodyMetrics(); renderWeightChange(); renderCurrentWeight(); } });
+    updatePeriods(); load();
 })();

@@ -1,0 +1,78 @@
+<th:block th:fragment="choice(option, restore, action)">
+    <details class="replacement-option" name="fitpulse-replacement">
+        <summary>
+            <img th:if="${itemIndex == null}" th:src="@{${option.meal.image}}" width="54" height="54" alt="" loading="lazy">
+            <span>
+                <strong th:if="${restore}">[[#{replacement.restore}]]</strong>
+                <strong th:unless="${restore}" th:text="${@uiText.catalog(itemIndex == null ? option.meal.name : option.meal.ingredients[itemIndex].name)}"></strong>
+                <small th:if="${itemIndex != null}" th:text="${@uiText.quantity(option.meal.ingredients[itemIndex])}"></small>
+                <small th:if="${itemIndex == null}">[[${#numbers.formatDecimal(option.after.calories, 1, 0)}]] [[#{mobile.intake.kcal}]]</small>
+            </span>
+        </summary>
+        <div class="replacement-option-body">
+            <table class="replacement-comparison">
+                <thead><tr><th scope="col">[[#{replacement.meal}]]</th><th scope="col">[[#{replacement.before}]]</th><th scope="col">[[#{replacement.after}]]</th></tr></thead>
+                <tbody th:replace="~{fragments/replacement-options :: values(${preview.before}, ${option.after}, ${null})}"></tbody>
+            </table>
+            <p class="replacement-note" th:if="${preview.before.calories > 0 and (option.after.calories > preview.before.calories * 1.05 or option.after.calories < preview.before.calories * 0.95)}">[[#{replacement.difference}]]</p>
+            <table class="replacement-comparison">
+                <thead><tr><th scope="col">[[#{replacement.day}]]</th><th scope="col">[[#{replacement.before}]]</th><th scope="col">[[#{replacement.after}]]</th><th scope="col">[[#{replacement.target}]]</th></tr></thead>
+                <tbody th:replace="~{fragments/replacement-options :: values(${preview.dayBefore}, ${option.dayAfter}, ${preview.target})}"></tbody>
+            </table>
+            <h3>[[#{ui.ingredients}]]</h3>
+            <ul class="replacement-portions">
+                <li th:each="food, status : ${option.meal.ingredients}">
+                    <span><strong th:text="${@uiText.catalog(food.name)}"></strong><small th:text="${@uiText.catalog(food.state)}"></small></span>
+                    <span>
+                        <del th:if="${itemIndex != null and status.index != itemIndex and preview.original.ingredients[status.index].grams != food.grams}"
+                             th:text="${@uiText.quantity(preview.original.ingredients[status.index])}"></del>
+                        <b th:text="${@uiText.quantity(food)}"></b>
+                    </span>
+                </li>
+            </ul>
+            <details class="replacement-recurring" th:if="${option.recurring != null}">
+                <summary>[[#{replacement.recurring.preview}]]</summary>
+                <table class="replacement-comparison">
+                    <thead><tr><th scope="col">[[#{replacement.meal}]]</th><th scope="col">[[#{replacement.before}]]</th><th scope="col">[[#{replacement.after}]]</th></tr></thead>
+                    <tbody th:replace="~{fragments/replacement-options :: values(${option.recurring.before}, ${option.recurring.after}, ${null})}"></tbody>
+                </table>
+                <table class="replacement-comparison">
+                    <thead><tr><th scope="col">[[#{replacement.day}]]</th><th scope="col">[[#{replacement.before}]]</th><th scope="col">[[#{replacement.after}]]</th><th scope="col">[[#{replacement.target}]]</th></tr></thead>
+                    <tbody th:replace="~{fragments/replacement-options :: values(${option.recurring.dayBefore}, ${option.recurring.dayAfter}, ${preview.target})}"></tbody>
+                </table>
+                <ul class="replacement-portions">
+                    <li th:each="food : ${option.recurring.meal.ingredients}">
+                        <span><strong th:text="${@uiText.catalog(food.name)}"></strong><small th:text="${@uiText.catalog(food.state)}"></small></span>
+                        <b th:text="${@uiText.quantity(food)}"></b>
+                    </li>
+                </ul>
+            </details>
+            <p class="replacement-note" th:if="${itemIndex != null and !restore}">[[#{ui.this.is.the.original.recipe.adjust.the}]]</p>
+            <p class="replacement-note" th:unless="${option.canSavePlan}"
+               th:text="${#messages.msg(preview.past ? 'replacement.past' : 'replacement.recurring.unavailable')}"></p>
+            <form data-replacement-confirm method="post" th:action="${action}">
+                <input type="hidden" name="date" th:value="${preview.date}">
+                <input type="hidden" name="meal" th:value="${mealIndex}">
+                <input th:if="${itemIndex != null}" type="hidden" name="item" th:value="${itemIndex}">
+                <input type="hidden" name="code" th:value="${option.code}">
+                <input type="hidden" name="token" th:value="${option.token}">
+                <fieldset class="replacement-scopes">
+                    <legend>[[#{replacement.scope}]]</legend>
+                    <label><input type="radio" name="scope" value="DAY" required> [[#{replacement.only.today}]]</label>
+                    <label th:if="${option.canSavePlan}"><input type="radio" name="scope" value="PLAN" required> [[#{replacement.save.plan}]]</label>
+                </fieldset>
+                <button class="btn btn-pulse" type="submit">[[#{replacement.confirm}]]</button>
+            </form>
+        </div>
+    </details>
+</th:block>
+
+<tbody th:fragment="values(before, after, goal)">
+    <tr th:each="key : ${ {'calories', 'protein', 'carbs', 'fat'} }" th:with="kcal=${key == 'calories'}">
+        <th scope="row" th:text="#{${'replacement.' + key}}"></th>
+        <td th:text="${#numbers.formatDecimal(before[key], 1, kcal ? 0 : 1)}"></td>
+        <td th:text="${#numbers.formatDecimal(after[key], 1, kcal ? 0 : 1)}"></td>
+        <td th:if="${goal != null}" th:text="${#numbers.formatDecimal(goal[key], 1, kcal ? 0 : 1)}"></td>
+    </tr>
+</tbody>
+

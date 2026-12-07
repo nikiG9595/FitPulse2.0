@@ -26,11 +26,13 @@ public class DailyMealIntake {
     private double protein;
     private double carbs;
     private double fat;
+    @Lob @Column(columnDefinition = "LONGTEXT")
+    private String mealJson;
 
     protected DailyMealIntake() {}
 
     public DailyMealIntake(User user, Long planId, LocalDate date, int mealIndex, String mealRevision,
-                           double calories, double protein, double carbs, double fat) {
+                           double calories, double protein, double carbs, double fat, String mealJson) {
         this.user = user;
         this.planId = planId;
         this.intakeDate = date;
@@ -40,6 +42,7 @@ public class DailyMealIntake {
         this.protein = protein;
         this.carbs = carbs;
         this.fat = fat;
+        this.mealJson = mealJson;
     }
 
     public int getMealIndex() { return mealIndex; }
@@ -48,4 +51,5 @@ public class DailyMealIntake {
     public double getProtein() { return protein; }
     public double getCarbs() { return carbs; }
     public double getFat() { return fat; }
+    public String getMealJson() { return mealJson; }
 }

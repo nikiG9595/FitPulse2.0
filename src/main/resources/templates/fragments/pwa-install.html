@@ -1,10 +1,10 @@
 <th:block xmlns:th="http://www.thymeleaf.org">
-    <button th:fragment="button" type="button" class="fp-install-button fp-mobile-only"
+    <button th:fragment="installTrigger()" type="button" class="fp-install-button fp-mobile-only"
             data-install-fitpulse aria-haspopup="dialog" aria-controls="fp-install-dialog" hidden>
         <svg th:replace="~{fragments/icons :: icon('download')}"></svg>
         <span>[[#{mobile.install}]]</span>
     </button>
-    <dialog th:fragment="dialog" class="fp-install-dialog" id="fp-install-dialog" aria-labelledby="fp-install-title">
+    <dialog th:fragment="installInstructions()" class="fp-install-dialog fp-mobile-only" hidden id="fp-install-dialog" aria-labelledby="fp-install-title">
         <header>
             <span class="fp-install-icon"><svg th:replace="~{fragments/icons :: icon('download')}"></svg></span>
             <h2 id="fp-install-title">[[#{mobile.install}]]</h2>

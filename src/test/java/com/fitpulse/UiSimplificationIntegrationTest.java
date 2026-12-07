@@ -35,6 +35,7 @@ class UiSimplificationIntegrationTest {
     @Autowired UserService userService;
     @Autowired PersonalDataService data;
     @Autowired ProgressService progress;
+    @Autowired WellnessService wellness;
     @Autowired ProgressRecordRepository records;
     @Autowired MealPlanTemplateRepository meals;
     @Autowired UserMealPlanRepository personalMeals;
@@ -80,11 +81,18 @@ class UiSimplificationIntegrationTest {
         activePlan.setMeals("Weekly meals");
         activePlan.setWeeklyMenu(oldPlan.getWeeklyMenu());
         entityManager.persist(activePlan);
+        authenticate();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> wellness.copyMeal(-1L, null))
+                .isInstanceOf(com.fitpulse.exception.FitPulseException.class)
+                .hasMessageContaining("Вече имаш активен хранителен режим");
         var member = user(account.getUsername()).roles("MEMBER");
         String card = mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(card).contains("Recipe " + today.getDayOfWeek().getValue()).doesNotContain("checked=\"checked\"");
+        assertThat(card).contains("id=\"fp-intake-keep\"", "/meal-plans/my/" + oldPlan.getId() + "/remove",
+                "/meal-plans/my/" + activePlan.getId() + "/remove", "id=\"fp-intake-calendar\"")
+                .doesNotContain("data-intake-history");
         var revision = java.util.regex.Pattern.compile("name=\"revision\" value=\"([0-9a-f]{64})\"").matcher(card);
         assertThat(revision.find()).isTrue();
         String hash = revision.group(1);
@@ -119,22 +127,214 @@ class UiSimplificationIntegrationTest {
         entityManager.flush();
         mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("fp-intake-note")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("checked=\"checked\""))));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("checked=\"checked\"")));
         mvc.perform(post("/meal-plans/intake/plan").with(member).with(csrf()).param("planId", oldPlan.getId().toString()))
                 .andExpect(status().isNoContent());
         entityManager.clear();
         mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("fp-intake-note"))));
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("fp-intake-note"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("data-intake-history"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("id=\"fp-intake-keep\""))));
+        mvc.perform(get("/meal-plans/intake").with(member).param("date", today.toString())
+                .param("historyPlan", activePlan.getId().toString())).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("checked=\"checked\"")));
+        mvc.perform(post("/meal-plans/intake/meal").with(member).with(csrf())
+                .param("planId", oldPlan.getId().toString()).param("date", today.plusDays(1).toString())
+                .param("index", "0").param("revision", hash).param("eaten", "true")).andExpect(status().isConflict());
+        mvc.perform(post("/meal-plans/my/{id}/remove", oldPlan.getId()).with(member).with(csrf()))
+                .andExpect(redirectedUrl("/meal-plans/my"));
+        mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("fp-intake-empty")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("fp-intake-energy")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("data-intake-history"))));
+    }
+
+
+    @Test void replacementsPreviewAndPersistWithDateScopeHistoryAndShopping() throws Exception {
+        LocalDate date = MealPlanHistory.today();
+        int day = date.getDayOfWeek().getValue();
+        var protein = replacementFood("Test chicken", "Месо и риба", 20, 3, 0, 150);
+        var turkey = replacementFood("Test turkey", "Месо и риба", 25, 3, 0, 120);
+        replacementFood("Test tofu", "Бобови и соя", 18, 3, 1, 165);
+        var rice = replacementFood("Test rice", "Зърнени и нишестени", 6, 1, 70, 70);
+        var bulgur = replacementFood("Test bulgur", "Зърнени и нишестени", 7, 1, 77, 64);
+        var oil = replacementFood("Test oil", "Мазнини", 0, 100, 0, 15);
+        var otherOil = replacementFood("Test spread", "Мазнини", 0, 82, 0, 18);
+        var original = new WeeklyMenu.Meal("Обяд", "Test lunch", List.of(protein, rice, oil), "", "", null);
+        var alternative = new WeeklyMenu.Meal("Обяд", "Test alternative lunch", List.of(turkey, bulgur, otherOil), "", "", null);
+        var originalWeek = new WeeklyMenu("Test", "", Collections.nCopies(7, new WeeklyMenu.Day("Test day", List.of(original))));
+        var alternativeTemplate = template();
+        alternativeTemplate.setWeeklyMenu(mapper.writeValueAsString(new WeeklyMenu("Test", "",
+                Collections.nCopies(7, new WeeklyMenu.Day("Test day", List.of(original, alternative, original))))));
+        meals.saveAndFlush(alternativeTemplate);
+        var plan = new UserMealPlan();
+        plan.setUser(account);
+        plan.setName("Test replacements");
+        plan.setGoal(FitnessGoal.MUSCLE);
+        plan.setMeals("Test lunch");
+        plan.setWeeklyMenu(mapper.writeValueAsString(originalWeek));
+        plan.rememberOriginalMenu();
+        personalMeals.saveAndFlush(plan);
+        long id = plan.getId();
+        entityManager.createNativeQuery("update user_meal_plans set created_at = :date where id = :id")
+                .setParameter("date", date.minusWeeks(2).atStartOfDay()).setParameter("id", id).executeUpdate();
+        entityManager.clear();
+
+        var member = user(account.getUsername()).roles("MEMBER");
+        String base = "/meal-plans/my/" + id;
+        String product = base + "/substitutions";
+        mvc.perform(get(base).with(member)).andExpect(status().isOk());
+        String preview = replacementPreview(product, date, 0, "Test turkey", false);
+        assertThat(preview).contains("Test chicken", "Test turkey", "replacement-comparison", "value=\"DAY\"", "value=\"PLAN\"");
+        String productToken = replacementField(preview, "token");
+        assertThat(replacementPreview(product, date, 1, "Test bulgur", true)).contains("Test bulgur");
+        assertThat(replacementPreview(product, date, 2, "Test spread", true)).contains("Test spread");
+        assertThat(replacementPreview(base + "/meal-replacements", date, null, "Test alternative lunch", true))
+                .contains("Test alternative lunch", "Test spread");
+        var vegetarian = personalMeals.findById(id).orElseThrow();
+        alternativeTemplate = meals.findById(alternativeTemplate.getId()).orElseThrow();
+        alternativeTemplate.setName("Vegetarian test plan");
+        vegetarian.setSourceTemplate(alternativeTemplate);
+        entityManager.flush();
+        assertThat(replacementPreview(product, date, 0, "Test turkey", true)).doesNotContain("data-replacement-confirm");
+        assertThat(replacementPreview(base + "/meal-replacements", date, null, "Test alternative lunch", true))
+                .doesNotContain("data-replacement-confirm");
+        assertThat(replacementPreview(product, date, 0, "Test tofu", true)).contains("data-replacement-confirm");
+        vegetarian.setDietStyle("vegan");
+        entityManager.flush();
+        assertThat(replacementPreview(product, date, 0, "Test tofu", true)).contains("data-replacement-confirm");
+        assertThat(replacementPreview(product, date, 0, "Test turkey", true)).doesNotContain("data-replacement-confirm");
+        vegetarian.setDietStyle("low-carb");
+        entityManager.flush();
+        assertThat(replacementPreview(product, date, 1, "Test bulgur", true)).contains("data-replacement-confirm");
+        vegetarian.setDietStyle(null);
+        vegetarian.setSourceTemplate(null);
+        entityManager.flush();
+
+        var foreign = new User();
+        foreign.setUsername(account.getUsername() + "other");
+        foreign.setEmail(foreign.getUsername() + "@example.com");
+        foreign.setPassword(account.getPassword());
+        foreign.setRole(UserRole.MEMBER);
+        users.saveAndFlush(foreign);
+        mvc.perform(get(product).with(user(foreign.getUsername()).roles("MEMBER"))
+                .param("date", date.toString()).param("meal", "0").param("item", "0")).andExpect(status().isNotFound());
+        mvc.perform(post(product).with(user(foreign.getUsername()).roles("MEMBER")).with(csrf())
+                .param("date", date.toString()).param("meal", "0").param("item", "0").param("scope", "DAY")
+                .param("code", turkey.foodCode()).param("token", productToken)).andExpect(status().isNotFound());
+
+        String originalCard = read(mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk()));
+        String revision = replacementField(originalCard, "revision");
+        mvc.perform(post("/meal-plans/intake/meal").with(member).with(csrf()).param("planId", String.valueOf(id))
+                .param("date", date.toString()).param("index", "0").param("revision", revision).param("eaten", "true"))
+                .andExpect(status().isNoContent());
+        mvc.perform(post(product).with(member).with(csrf()).param("date", date.toString()).param("meal", "0").param("item", "0")
+                .param("scope", "DAY").param("code", turkey.foodCode()).param("token", productToken)).andExpect(status().isConflict());
+        mvc.perform(post("/meal-plans/intake/meal").with(member).with(csrf()).param("planId", String.valueOf(id))
+                .param("date", date.toString()).param("index", "0").param("revision", revision)).andExpect(status().isNoContent());
+
+        confirmReplacement(product, date, 0, "DAY", turkey.foodCode(), productToken);
+        entityManager.flush();
+        entityManager.clear();
+        String current = read(mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk()));
+        assertThat(current).contains("Test turkey", "data-replacement-link").doesNotContain("Test chicken", "checked=\"checked\"");
+        assertThat(replacementField(current, "revision")).isNotEqualTo(revision);
+        var override = entityManager.find(PersonalMealOverride.class, new PersonalMealOverride.Key(id, date, 0));
+        var adapted = mapper.readValue(override.getMealJson(), WeeklyMenu.Meal.class);
+        assertThat(adapted.ingredients().getFirst().grams()).isBetween(110.0, 130.0);
+        assertThat(Math.abs(adapted.getCalories() - original.getCalories())).isLessThanOrEqualTo(Math.round(original.getCalories() * .05));
+        assertThat(shoppingContents(base, day, date)).contains("Test turkey").doesNotContain("Test chicken");
+        assertThat(shoppingContents(base, day, date.plusWeeks(1))).contains("Test chicken").doesNotContain("Test turkey");
+
+        String recurringCarb = replacementPreview(product, date, 1, "Test bulgur", true);
+        assertThat(recurringCarb).contains("replacement-recurring");
+        var carbToken = java.util.regex.Pattern.compile("value=\"" + bulgur.foodCode()
+                + "\"[^>]*>\\s*<input[^>]*name=\"token\" value=\"([^\"]+)\"").matcher(recurringCarb);
+        assertThat(carbToken.find()).isTrue();
+        confirmReplacement(product, date, 1, "PLAN", bulgur.foodCode(), carbToken.group(1));
+        assertThat(shoppingContents(base, day, date)).contains("Test turkey", "Test bulgur").doesNotContain("Test chicken");
+        assertThat(shoppingContents(base, day, date.plusWeeks(1))).contains("Test chicken", "Test bulgur").doesNotContain("Test turkey");
+
+        String restore = replacementPreview(product, date, 0, "unmatched", true);
+        confirmReplacement(product, date, 0, "DAY", "original", replacementField(restore, "token"));
+        assertThat(shoppingContents(base, day, date)).contains("Test chicken").doesNotContain("Test turkey");
+
+        String wholeRoute = base + "/meal-replacements";
+        String whole = replacementPreview(wholeRoute, date, null, "Test alternative lunch", true);
+        confirmReplacement(wholeRoute, date, null, "PLAN", lastReplacementField(whole, "code"), lastReplacementField(whole, "token"));
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(shoppingContents(base, day, date.plusWeeks(1))).contains("Test turkey", "Test bulgur", "Test spread");
+        assertThat(shoppingContents(base, day, date.minusWeeks(1))).contains("Test chicken").doesNotContain("Test turkey");
+        assertThat(read(mvc.perform(get("/meal-plans/intake").with(member).param("date", date.minusWeeks(1).toString()))
+                .andExpect(status().isOk()))).contains("Test chicken").doesNotContain("Test turkey");
+        assertThat(replacementPreview(product, date.minusWeeks(1), 0, "Test turkey", true))
+                .contains("value=\"DAY\"").doesNotContain("value=\"PLAN\"");
+
+        String restoreMeal = replacementPreview(wholeRoute, date, null, "unmatched", true);
+        confirmReplacement(wholeRoute, date, null, "PLAN", "original", replacementField(restoreMeal, "token"));
+        assertThat(shoppingContents(base, day, date.plusWeeks(1))).contains("Test chicken").doesNotContain("Test turkey");
+    }
+
+    private WeeklyMenu.Ingredient replacementFood(String name, String category, int protein, int fat, int carbs, int grams) {
+        var food = new Food();
+        food.setCode("swap-" + UUID.randomUUID());
+        food.setName(name);
+        food.setCategory(category);
+        food.setState("сурово");
+        food.setProtein(BigDecimal.valueOf(protein));
+        food.setFat(BigDecimal.valueOf(fat));
+        food.setCarbs(BigDecimal.valueOf(carbs));
+        foods.saveAndFlush(food);
+        return new WeeklyMenu.Ingredient(name, grams, food.getState(), protein, fat, carbs, food.getCode());
+    }
+
+    private String replacementPreview(String route, LocalDate date, Integer item, String query, boolean fragment) throws Exception {
+        var request = get(route).with(user(account.getUsername()).roles("MEMBER")).param("date", date.toString())
+                .param("meal", "0").param("q", query).param("fragment", String.valueOf(fragment));
+        if (item != null) request.param("item", item.toString());
+        return read(mvc.perform(request).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "private, no-store")));
+    }
+
+    private void confirmReplacement(String route, LocalDate date, Integer item, String scope, String code, String token) throws Exception {
+        var request = post(route).with(user(account.getUsername()).roles("MEMBER")).with(csrf())
+                .param("date", date.toString()).param("meal", "0").param("fragment", "true")
+                .param("scope", scope).param("code", code).param("token", token);
+        if (item != null) request.param("item", item.toString());
+        mvc.perform(request).andExpect(status().isNoContent());
+    }
+
+    private String shoppingContents(String route, int day, LocalDate date) throws Exception {
+        return read(mvc.perform(get(route + "/shopping").with(user(account.getUsername()).roles("MEMBER"))
+                .param("days", String.valueOf(day)).param("from", date.toString())).andExpect(status().isOk()));
+    }
+
+    private static String replacementField(String html, String field) {
+        var matcher = java.util.regex.Pattern.compile("name=\"" + field + "\" value=\"([^\"]+)\"").matcher(html);
+        assertThat(matcher.find()).as(field + " field").isTrue();
+        return matcher.group(1);
+    }
+
+    private static String lastReplacementField(String html, String field) {
+        return java.util.regex.Pattern.compile("name=\"" + field + "\" value=\"([^\"]+)\"").matcher(html).results()
+                .reduce((first, last) -> last).orElseThrow().group(1);
+    }
+
+    private static String read(org.springframework.test.web.servlet.ResultActions result) throws Exception {
+        return result.andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     @Test void mobileDashboardAndInstallAssetsUseExistingAuthenticatedRoutes() throws Exception {
         String guest = mvc.perform(get("/")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(guest).contains("href=\"/manifest.webmanifest\"", "href=\"/images/pwa/apple-touch-icon.png\"")
+        assertThat(guest).containsOnlyOnce("data-install-fitpulse").containsOnlyOnce("id=\"fp-install-dialog\"")
+                .contains("href=\"/manifest.webmanifest\"", "href=\"/images/pwa/apple-touch-icon.png\"")
                 .doesNotContain("data-mobile-tab", "data-progress-url");
         String member = mvc.perform(get("/").with(user(account.getUsername()).roles("MEMBER")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(member).contains("fp-mobile-home", account.getUsername(), "data-progress-url=\"/progress/data?period=90\"",
+        assertThat(member).containsOnlyOnce("data-install-fitpulse").containsOnlyOnce("id=\"fp-install-dialog\"")
+                .contains("href=\"/programs/my\" data-mobile-tab=\"training\"", "href=\"/meal-plans/my\" data-mobile-tab=\"nutrition\"",
+                        "href=\"/progress\" data-mobile-tab=\"progress\"", "fp-mobile-home", account.getUsername(), "data-progress-url=\"/progress/data?period=90\"",
                 "data-mobile-tab=\"training\"", "data-mobile-tab=\"nutrition\"");
         mvc.perform(get("/programs").param("goal", "FAT_LOSS").with(user(account.getUsername()).roles("MEMBER")))
                 .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("data-program-goal=\"FAT_LOSS\"")));

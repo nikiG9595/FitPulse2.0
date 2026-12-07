@@ -19,6 +19,7 @@
                 <p class="profile-bio" th:if="${!#strings.isEmpty(user.bio)}" th:text="${user.bio}"></p>
             </div>
         </div>
+        <a class="fp-mobile-only fp-profile-edit-icon" th:href="@{/profile/edit}" th:aria-label="#{ui.edit.your.profile}"><svg th:replace="~{fragments/icons :: icon('edit')}"></svg></a>
         <div class="profile-progress">
             <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('progress')}"></svg></span>
             <div>
@@ -37,12 +38,21 @@
     <section class="fp-mobile-only fp-profile-metrics" th:if="${personalDataSummary.height != null or personalDataSummary.weight != null or profileAge != null}">
         <h2>[[#{ui.personal.details}]]</h2>
         <dl>
-            <div th:if="${personalDataSummary.height != null}"><dt>[[#{mobile.height}]]</dt><dd>[[${#numbers.formatDecimal(personalDataSummary.height,1,0)}]] <span>[[#{mobile.cm}]]</span></dd></div>
-            <div th:if="${personalDataSummary.weight != null}"><dt>[[#{mobile.weight}]]</dt><dd>[[${#numbers.formatDecimal(personalDataSummary.weight,1,1)}]] <span>[[#{mobile.kg}]]</span></dd></div>
-            <div th:if="${profileAge != null}"><dt>[[#{mobile.age}]]</dt><dd>[[${profileAge}]] <span>[[#{mobile.years}]]</span></dd></div>
+            <div th:if="${personalDataSummary.height != null}"><dt><svg th:replace="~{fragments/icons :: icon('mobility')}"></svg>[[#{mobile.height}]]</dt><dd>[[${#numbers.formatDecimal(personalDataSummary.height,1,0)}]] <span>[[#{mobile.cm}]]</span></dd></div>
+            <div th:if="${personalDataSummary.weight != null}"><dt><svg th:replace="~{fragments/icons :: icon('target')}"></svg>[[#{mobile.weight}]]</dt><dd>[[${#numbers.formatDecimal(personalDataSummary.weight,1,1)}]] <span>[[#{mobile.kg}]]</span></dd></div>
+            <div th:if="${profileAge != null}"><dt><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg>[[#{mobile.age}]]</dt><dd>[[${profileAge}]] <span>[[#{mobile.years}]]</span></dd></div>
         </dl>
     </section>
 
+    <nav class="fp-mobile-only fp-settings" th:aria-label="#{profile.settings}">
+        <a th:href="@{/profile/edit}">[[#{ui.personal.details}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:href="@{/profile/edit#privacy-settings}">[[#{ui.privacy.settings}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:if="${user.publicProfile}" th:href="@{/users/{username}(username=${user.username})}">[[#{ui.view.your.public.profile}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <button type="button" data-mobile-setting="language">[[#{language.switch}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></button>
+        <button type="button" data-mobile-setting="theme">[[#{mobile.theme}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></button>
+        <a th:if="${@googleLogin.enabled and user.googleSubject == null}" th:href="@{/profile/edit#google-link}">[[#{auth.google.link}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:href="@{/profile/edit#password-settings}">[[#{mobile.account.settings}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+    </nav>
     <section aria-labelledby="profile-tools-heading">
         <div class="section-heading profile-section-heading">
             <div>
