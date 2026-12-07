@@ -30,6 +30,22 @@
 .replacement-recurring summary { padding-block: 10px; color: var(--fp-accent-hover); font-size: .88rem; }
 .replacement-swap .ui-icon { width: 18px; height: 18px; }
 
+/* Compact card: values with the change in brackets; only changes above 5% are coloured. */
+.replacement-delta { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.replacement-delta > b { font-weight: 700; color: var(--fp-text); }
+.replacement-delta-change { color: var(--fp-muted); }
+.replacement-delta.is-off .replacement-delta-change { color: var(--fp-warning); font-weight: 700; }
+.replacement-option .replacement-glance { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 2px; }
+.replacement-macros { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 8px; font-size: .9rem; }
+.replacement-day { margin: 0 0 10px; font-size: .9rem; font-weight: 600; }
+.replacement-day.is-ok { color: var(--fp-success); }
+.replacement-day.is-off { color: var(--fp-warning); }
+.replacement-option-body form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.replacement-option-body form .replacement-scopes { margin: 0; padding: 0; border: 0; }
+.replacement-option-body form > button { margin-inline-start: auto; min-width: 120px; }
+.replacement-more { margin-top: 10px; border-top: 1px solid var(--fp-border); }
+.replacement-more > summary { display: flex; align-items: center; min-height: 44px; color: var(--fp-accent-hover); font-size: .88rem; font-weight: 600; cursor: pointer; }
+
 @media (max-width: 767px) {
     :root body .replacement-dialog {
         position: fixed;
@@ -67,6 +83,10 @@
     .fp-intake-portion .replacement-meal-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--fp-accent-hover); font-weight: 650; font-size: .85rem; }
     .replacement-swap:focus-visible, .replacement-close:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
     .replacement-option-body form > button { min-height: 44px; }
+    .replacement-macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: .78rem; }
+    .replacement-macros .replacement-delta { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; background: var(--fp-field); white-space: normal; text-align: center; line-height: 1.25; }
+    .replacement-macros .replacement-delta > b { font-size: .95rem; }
+    .replacement-option-body form > button { flex: 1 1 100%; margin-inline-start: 0; }
 }
 
 @keyframes replacement-slide-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -75,3 +95,19 @@
     .replacement-dialog[open] { animation: none; }
 }
 
+
+/* "Не ям" – foods the user does not eat */
+.excluded-foods { width: min(100%, 860px); margin-inline: auto; }
+.excluded-foods h1 { font-size: clamp(1.5rem, 5vw, 2rem); margin: 8px 0; }
+.excluded-foods-group { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--fp-border); border-radius: 14px; background: var(--fp-surface); }
+.excluded-foods-group legend { float: none; width: auto; margin: 0 0 6px; padding: 0; font-size: 1rem; font-weight: 700; }
+.excluded-foods-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 14px; }
+.excluded-foods-options label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: .92rem; cursor: pointer; }
+.excluded-foods-options input { flex: none; width: 18px; height: 18px; accent-color: var(--fp-accent); }
+.excluded-foods-actions { position: sticky; bottom: 0; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fp-bg, var(--fp-surface)) 30%); }
+@media (max-width: 767px) {
+    .excluded-foods-options { grid-template-columns: 1fr 1fr; }
+    .excluded-foods-options label { min-height: 44px; }
+    .excluded-foods-actions .btn { width: 100%; min-height: 48px; }
+    body:has(.fp-mobile-tabs) .excluded-foods-actions { bottom: calc(var(--fp-tab-height) + env(safe-area-inset-bottom)); }
+}

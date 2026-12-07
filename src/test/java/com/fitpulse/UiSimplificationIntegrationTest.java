@@ -185,7 +185,8 @@ class UiSimplificationIntegrationTest {
         String product = base + "/substitutions";
         mvc.perform(get(base).with(member)).andExpect(status().isOk());
         String preview = replacementPreview(product, date, 0, "Test turkey", false);
-        assertThat(preview).contains("Test chicken", "Test turkey", "replacement-comparison", "value=\"DAY\"", "value=\"PLAN\"");
+        assertThat(preview).contains("Test chicken", "Test turkey", "replacement-comparison", "value=\"DAY\"", "value=\"PLAN\"",
+                "replacement-macros", "replacement-day", "replacement-more");
         String productToken = replacementField(preview, "token");
         assertThat(replacementPreview(product, date, 1, "Test bulgur", true)).contains("Test bulgur");
         assertThat(replacementPreview(product, date, 2, "Test spread", true)).contains("Test spread");
@@ -274,6 +275,49 @@ class UiSimplificationIntegrationTest {
         String restoreMeal = replacementPreview(wholeRoute, date, null, "unmatched", true);
         confirmReplacement(wholeRoute, date, null, "PLAN", "original", replacementField(restoreMeal, "token"));
         assertThat(shoppingContents(base, day, date.plusWeeks(1))).contains("Test chicken").doesNotContain("Test turkey");
+    }
+
+    @Test void excludedFoodIsSwappedInTheActivePlanAndKeptOutOfManualReplacements() throws Exception {
+        var chicken = replacementFood("Test chicken", "Месо и риба", 20, 3, 0, 150);
+        var turkey = replacementFood("Test turkey", "Месо и риба", 25, 3, 0, 120);
+        var rice = replacementFood("Test rice", "Зърнени и нишестени", 6, 1, 70, 70);
+        var oil = replacementFood("Test oil", "Мазнини", 0, 100, 0, 15);
+        var lunch = new WeeklyMenu.Meal("Обяд", "Test lunch", List.of(chicken, rice, oil), "", "", null);
+        var plan = new UserMealPlan();
+        plan.setUser(account);
+        plan.setName("Test exclusions");
+        plan.setGoal(FitnessGoal.MUSCLE);
+        plan.setMeals("Test lunch");
+        plan.setWeeklyMenu(mapper.writeValueAsString(new WeeklyMenu("Test", "",
+                Collections.nCopies(7, new WeeklyMenu.Day("Test day", List.of(lunch))))));
+        plan.rememberOriginalMenu();
+        personalMeals.saveAndFlush(plan);
+        entityManager.clear();
+
+        var member = user(account.getUsername()).roles("MEMBER");
+        mvc.perform(get("/profile/foods").with(member)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Test chicken")));
+        mvc.perform(post("/profile/foods").with(member).with(csrf()).param("food", chicken.foodCode()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("exclusionChanged", 7));
+        entityManager.flush();
+        entityManager.clear();
+
+        var saved = personalMeals.findById(plan.getId()).orElseThrow();
+        assertThat(saved.getWeeklyMenu()).doesNotContain(chicken.foodCode()).contains(turkey.foodCode());
+        assertThat(saved.getOriginalWeeklyMenu()).contains(chicken.foodCode());
+        // The excluded food is no longer offered when replacing the turkey by hand.
+        String preview = mvc.perform(get("/meal-plans/my/" + plan.getId() + "/substitutions").with(member)
+                        .param("date", MealPlanHistory.today().toString()).param("meal", "0").param("item", "0"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(preview).doesNotContain("Test chicken");
+
+        // Unticking keeps the swap; the list is simply empty again.
+        mvc.perform(post("/profile/foods").with(member).with(csrf()))
+                .andExpect(flash().attribute("exclusionChanged", 0));
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(personalMeals.findById(plan.getId()).orElseThrow().getWeeklyMenu()).contains(turkey.foodCode());
     }
 
     private WeeklyMenu.Ingredient replacementFood(String name, String category, int protein, int fat, int carbs, int grams) {

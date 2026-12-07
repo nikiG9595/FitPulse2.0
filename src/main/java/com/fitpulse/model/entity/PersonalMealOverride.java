@@ -25,6 +25,7 @@ public class PersonalMealOverride {
         this.mealJson = mealJson;
     }
 
+    public LocalDate getMealDate() { return mealDate; }
     public int getMealIndex() { return mealIndex; }
     public String getMealJson() { return mealJson; }
     public void setMealJson(String mealJson) { this.mealJson = mealJson; }

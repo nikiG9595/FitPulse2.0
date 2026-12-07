@@ -4,6 +4,7 @@ import com.fitpulse.config.UiText;
 import com.fitpulse.model.dto.WeeklyMenu;
 import com.fitpulse.model.dto.WeeklyMenu.Ingredient;
 import com.fitpulse.model.dto.WeeklyMenu.Meal;
+import com.fitpulse.model.entity.ExcludedFood;
 import com.fitpulse.model.entity.Food;
 import com.fitpulse.model.entity.MealPlanTemplate;
 import com.fitpulse.model.entity.UserMealPlan;
@@ -35,7 +36,8 @@ public class MealReplacementService {
 
     private record Context(UserMealPlan plan, LocalDate date, int day, WeeklyMenu weekly, WeeklyMenu.Day effective,
                            Meal meal, Ingredient ingredient, WeeklyMenu.Day originalDay, MealReplacementFit.Values target,
-                           Map<String, Food> foods, boolean vegetarian, boolean vegan, boolean lowCarb, boolean eaten,
+                           Map<String, Food> foods, boolean vegetarian, boolean vegan, boolean lowCarb,
+                           Set<String> excluded, boolean eaten,
                            boolean past) {}
 
     private static final Pattern ENERGY_TARGET = Pattern.compile("изчислена дневна цел: (\\d+) ккал");
@@ -52,10 +54,12 @@ public class MealReplacementService {
     private final MealPlanTemplateRepository templates;
     private final WeeklyMenuReader menus;
     private final UiText text;
+    private final ExcludedFoodRepository excludedFoods;
 
     public MealReplacementService(PersonalNutritionService nutrition, MealPlanHistory history, UserService users,
                                   UserRepository accounts, UserMealPlanRepository plans, DailyMealIntakeRepository intake,
-                                  FoodRepository foods, MealPlanTemplateRepository templates, WeeklyMenuReader menus, UiText text) {
+                                  FoodRepository foods, MealPlanTemplateRepository templates, WeeklyMenuReader menus, UiText text,
+                                  ExcludedFoodRepository excludedFoods) {
         this.nutrition = nutrition;
         this.history = history;
         this.users = users;
@@ -66,6 +70,7 @@ public class MealReplacementService {
         this.templates = templates;
         this.menus = menus;
         this.text = text;
+        this.excludedFoods = excludedFoods;
     }
 
     public Preview preview(long id, Target target, String query) {
@@ -126,23 +131,163 @@ public class MealReplacementService {
         var item = target.item();
         if (item != null && (item < 0 || item >= meal.ingredients().size())) throw missing();
         var original = nutrition.parse(history.originalMenu(plan));
-        var originalDay = weekday < original.days().size() ? original.days().get(weekday) : weekly.days().get(weekday);
+        var originalDay = originalDay(original, weekly, weekday);
+        var diet = diet(plan);
+        boolean eaten = intake.findAllByUserAndPlanIdAndIntakeDate(plan.getUser(), plan.getId(), date).stream()
+                .anyMatch(entry -> entry.getMealIndex() == target.meal());
+        return new Context(plan, date, weekday, weekly, effective, meal, item == null ? null : meal.ingredients().get(item),
+                originalDay, goal(original, originalDay), foodsByCode(),
+                diet.vegetarian(), diet.vegan(), diet.lowCarb(), excludedCodes(plan.getUser()), eaten, past);
+    }
+
+    private record Diet(boolean vegetarian, boolean vegan, boolean lowCarb) {}
+
+    private static Diet diet(UserMealPlan plan) {
+        String style = plan.getDietStyle();
+        if (style == null) style = plan.getSourceTemplate() == null
+                ? styleFromName(plan.getName()) : dietStyle(plan.getSourceTemplate());
+        boolean vegan = style.equals("vegan");
+        return new Diet(vegan || style.equals("vegetarian"), vegan, style.equals("low-carb"));
+    }
+
+    private static WeeklyMenu.Day originalDay(WeeklyMenu original, WeeklyMenu weekly, int weekday) {
+        return weekday < original.days().size() ? original.days().get(weekday) : weekly.days().get(weekday);
+    }
+
+    /** The day's target: macros of the original day, energy from the personalised calculation when present. */
+    private static MealReplacementFit.Values goal(WeeklyMenu original, WeeklyMenu.Day originalDay) {
         var goal = MealReplacementFit.Values.of(originalDay);
         var energy = ENERGY_TARGET.matcher(Objects.toString(original.methodology(), ""));
         if (energy.find()) {
             goal = new MealReplacementFit.Values(Double.parseDouble(energy.group(1)), goal.protein(), goal.carbs(), goal.fat());
         }
-        String style = plan.getDietStyle();
-        if (style == null) style = plan.getSourceTemplate() == null
-                ? styleFromName(plan.getName()) : dietStyle(plan.getSourceTemplate());
-        boolean vegan = style.equals("vegan");
-        boolean vegetarian = vegan || style.equals("vegetarian");
-        boolean lowCarb = style.equals("low-carb");
-        boolean eaten = intake.findAllByUserAndPlanIdAndIntakeDate(plan.getUser(), plan.getId(), date).stream()
-                .anyMatch(entry -> entry.getMealIndex() == target.meal());
-        return new Context(plan, date, weekday, weekly, effective, meal, item == null ? null : meal.ingredients().get(item),
-                originalDay, goal, foods.findAll().stream().collect(Collectors.toMap(Food::getCode, Function.identity())),
-                vegetarian, vegan, lowCarb, eaten, past);
+        return goal;
+    }
+
+    private Map<String, Food> foodsByCode() {
+        return foods.findAll().stream().collect(Collectors.toMap(Food::getCode, Function.identity()));
+    }
+
+    private Set<String> excludedCodes(com.fitpulse.model.entity.User user) {
+        return excludedFoods.findAllByUser(user).stream().map(ExcludedFood::getFoodCode).collect(Collectors.toUnmodifiableSet());
+    }
+
+    // ---- "Не ям": replace excluded foods in the user's plans ----
+
+    /** How many meals were changed and which could not be changed (day title + meal name). */
+    public record ExclusionResult(int changedMeals, List<String> unresolved) {}
+
+    /**
+     * Replaces every excluded food in the user's listed plans with a compatible food of similar macros,
+     * or, when no single food fits, with a whole recipe without excluded foods. Past days stay unchanged:
+     * the previous weekly menu is kept in the plan history before the first change of the day.
+     */
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    public ExclusionResult applyExclusions(com.fitpulse.model.entity.User current) {
+        var user = accounts.lockForLibrary(current.getId()).orElseThrow(MealReplacementService::missing);
+        var excluded = excludedCodes(user);
+        int changed = 0;
+        List<String> unresolved = new ArrayList<>();
+        if (excluded.isEmpty()) return new ExclusionResult(0, List.of());
+        var catalog = foodsByCode();
+        for (var listed : plans.findAllByUserOrderByCreatedAtDesc(user)) {
+            if (!listed.isListed() || listed.getWeeklyMenu() == null || listed.getWeeklyMenu().isBlank()) continue;
+            var plan = plans.findOwnedForUpdate(listed.getId(), user).orElse(null);
+            if (plan == null) continue;
+            var diet = diet(plan);
+            var weekly = nutrition.parse(plan.getWeeklyMenu());
+            var original = nutrition.parse(history.originalMenu(plan));
+            var days = new ArrayList<>(weekly.days());
+            int planChanges = 0;
+            for (int d = 0; d < days.size(); d++) {
+                var goal = goal(original, originalDay(original, weekly, d));
+                for (int m = 0; m < days.get(d).meals().size(); m++) {
+                    var meal = days.get(d).meals().get(m);
+                    if (!containsAny(meal, excluded)) continue;
+                    var replacement = avoid(meal, days.get(d), m, goal, plan, diet, excluded, catalog);
+                    if (replacement == null) {
+                        unresolved.add(days.get(d).title() + " – " + meal.name());
+                    } else {
+                        days.set(d, withMeal(days.get(d), m, replacement));
+                        planChanges++;
+                    }
+                }
+            }
+            if (planChanges > 0) {
+                plan.rememberOriginalMenu(history.originalMenu(plan));
+                history.beforeChange(plan);
+                var adjusted = new WeeklyMenu(weekly.author(), weekly.methodology(), List.copyOf(days));
+                plan.setWeeklyMenu(nutrition.json(adjusted));
+                plan.setMeals(nutrition.menuText(plan.getWeeklyMenu()));
+                weekly = adjusted;
+                changed += planChanges;
+            }
+            // Single-day replacements from today on may still contain an excluded food.
+            for (var override : history.overridesFrom(plan, MealPlanHistory.today())) {
+                var meal = override.meal();
+                if (!containsAny(meal, excluded)) continue;
+                int weekday = override.date().getDayOfWeek().getValue() - 1;
+                if (weekday >= weekly.days().size()) continue;
+                var day = history.effectiveDay(plan, override.date(), weekly.days().get(weekday));
+                var goal = goal(original, originalDay(original, weekly, weekday));
+                var replacement = avoid(meal, day, override.index(), goal, plan, diet, excluded, catalog);
+                if (replacement == null) {
+                    unresolved.add(override.date() + " – " + meal.name());
+                } else {
+                    var base = weekly.days().get(weekday).meals().get(override.index());
+                    history.saveOverride(plan, override.date(), override.index(), base.equals(replacement) ? null : replacement);
+                    changed++;
+                }
+            }
+        }
+        return new ExclusionResult(changed, List.copyOf(unresolved));
+    }
+
+    private static boolean containsAny(Meal meal, Set<String> excluded) {
+        return meal.ingredients().stream().anyMatch(i -> excluded.contains(i.foodCode()));
+    }
+
+    /** The meal without excluded foods: product swaps first, a whole recipe as fallback; null if neither fits. */
+    private Meal avoid(Meal meal, WeeklyMenu.Day day, int index, MealReplacementFit.Values goal, UserMealPlan plan,
+                       Diet diet, Set<String> excluded, Map<String, Food> catalog) {
+        var dayWithMeal = withMeal(day, index, meal);
+        var fit = new MealReplacementFit(meal, dayWithMeal, goal, plan.getGoal(), diet.lowCarb());
+        Meal current = meal;
+        boolean swapped = true;
+        for (int i = 0; i < current.ingredients().size() && swapped; i++) {
+            var ingredient = current.ingredients().get(i);
+            if (!excluded.contains(ingredient.foodCode())) continue;
+            Food original = catalog.get(ingredient.foodCode());
+            MealReplacementFit.Fit best = null;
+            if (original != null) {
+                for (Food food : catalog.values()) {
+                    if (food.getCode().equals(original.getCode()) || !compatible(original, food)
+                            || !allowed(diet, excluded, food)) continue;
+                    var candidate = fit.product(current, i, ingredient(food, 1));
+                    if (candidate != null && (best == null || candidate.score() < best.score())) best = candidate;
+                }
+            }
+            swapped = best != null;
+            if (swapped) current = best.meal();
+        }
+        if (swapped && current.ingredients().stream().allMatch(i -> allowedCode(diet, excluded, catalog, i.foodCode()))) {
+            return renamed(current);
+        }
+        MealReplacementFit.Fit best = null;
+        for (var recipe : recipes().values()) {
+            if (!MealReplacementFit.kind(recipe.label()).equals(MealReplacementFit.kind(meal.label()))
+                    || recipe.ingredients().isEmpty()
+                    || !recipe.ingredients().stream().allMatch(i -> allowedCode(diet, excluded, catalog, i.foodCode()))) continue;
+            var ingredients = recipe.ingredients().stream().map(i -> ingredient(catalog.get(i.foodCode()), i.grams())).toList();
+            var candidate = fit.whole(new Meal(meal.label(), recipe.name(), ingredients, recipe.preparation(),
+                    recipe.substitution(), recipe.recipeCode()));
+            if (candidate != null && (best == null || candidate.score() < best.score())) best = candidate;
+        }
+        return best == null ? null : best.meal();
+    }
+
+    private static boolean allowedCode(Diet diet, Set<String> excluded, Map<String, Food> catalog, String code) {
+        return allowed(diet, excluded, catalog.get(code));
     }
 
     public boolean isActive(UserMealPlan plan) {
@@ -184,7 +329,7 @@ public class MealReplacementService {
                 if ((selectedCode != null && !selectedCode.equals(entry.getKey()))
                         || !MealReplacementFit.kind(meal.label()).equals(MealReplacementFit.kind(context.meal().label()))
                         || meal.name().equals(context.meal().name()) || !matches(meal.name(), query)
-                        || !compliantMeal(context, meal)) continue;
+                        || !compliantMeal(context, meal) || containsAny(meal, context.excluded())) continue;
                 var ingredients = meal.ingredients().stream()
                         .map(i -> ingredient(context.foods().get(i.foodCode()), i.grams())).toList();
                 var recipe = new Meal(context.meal().label(), meal.name(), ingredients, meal.preparation(), meal.substitution(), meal.recipeCode());
@@ -230,7 +375,8 @@ public class MealReplacementService {
             ingredients.set(index, original.ingredients().get(index));
             original = ingredients.equals(original.ingredients()) ? original : MealReplacementFit.withIngredients(context.meal(), ingredients);
         }
-        if (original.equals(context.meal())) return null;
+        // Restoring would bring back a food from the "Не ям" list.
+        if (original.equals(context.meal()) || containsAny(original, context.excluded())) return null;
         return option(context, target, "original", original, 0, null);
     }
 
@@ -308,13 +454,22 @@ public class MealReplacementService {
         return false;
     }
 
+    /** A food the user may get as a substitute: fits the plan's diet and is not on the "Не ям" list. */
     private static boolean allowed(Context context, Food food) {
+        return allowed(new Diet(context.vegetarian(), context.vegan(), context.lowCarb()), context.excluded(), food);
+    }
+
+    private static boolean allowed(Diet diet, Set<String> excluded, Food food) {
+        return food != null && !excluded.contains(food.getCode()) && fitsDiet(diet, food);
+    }
+
+    private static boolean fitsDiet(Diet diet, Food food) {
         if (food == null || !valid(food.getProtein()) || !valid(food.getCarbs()) || !valid(food.getFat())) return false;
-        if (!context.vegetarian()) return true;
+        if (!diet.vegetarian()) return true;
         String name = food.getName().toLowerCase(Locale.ROOT);
         if (food.getCategory().equals("Месо и риба") || name.contains("желатин") || name.contains("бульон")
                 || name.contains("риба") || name.contains("сланина") || name.contains("масло гхи") || name.contains("свинска мас")) return false;
-        if (context.vegan()) {
+        if (diet.vegan()) {
             return PLANT_CATEGORIES.contains(food.getCategory()) && !name.contains("пчелен") && !name.contains("мед")
                     && !name.contains("краве") && !name.contains("сметана") && !name.contains("яйч")
                     && !name.contains("паста") && !name.contains("хляб") && !name.contains("тортила")
@@ -325,7 +480,8 @@ public class MealReplacementService {
 
     private static boolean compliantMeal(Context context, Meal meal) {
         return !meal.ingredients().isEmpty() && meal.ingredients().stream().allMatch(i ->
-                Double.isFinite(i.grams()) && i.grams() > 0 && allowed(context, context.foods().get(i.foodCode())));
+                Double.isFinite(i.grams()) && i.grams() > 0
+                        && fitsDiet(new Diet(context.vegetarian(), context.vegan(), context.lowCarb()), context.foods().get(i.foodCode())));
     }
 
     private static boolean valid(java.math.BigDecimal value) {

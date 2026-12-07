@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(#{foods.excluded.title})}"></head>
+<body class="page-bg">
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main class="container page module-page excluded-foods">
+    <a class="back-link" th:href="@{/profile}">[[#{nav.profile}]]</a>
+    <h1>[[#{foods.excluded.title}]]</h1>
+    <p class="text-muted">[[#{foods.excluded.intro}]]</p>
+
+    <div th:if="${exclusionSaved}" class="alert alert-success" role="status">
+        <p class="mb-0" th:text="${exclusionChanged > 0} ? #{foods.excluded.changed(${exclusionChanged})} : #{foods.excluded.saved}"></p>
+        <th:block th:unless="${#lists.isEmpty(exclusionUnresolved)}">
+            <p class="mt-2 mb-1"><strong>[[#{foods.excluded.unresolved}]]</strong></p>
+            <ul class="mb-0"><li th:each="meal : ${exclusionUnresolved}" th:text="${meal}"></li></ul>
+        </th:block>
+    </div>
+
+    <form th:action="@{/profile/foods}" method="post">
+        <fieldset class="excluded-foods-group" th:each="group : ${catalog}">
+            <legend th:text="${@uiText.catalog(group.key)}"></legend>
+            <div class="excluded-foods-options">
+                <label th:each="food : ${group.value}">
+                    <input type="checkbox" name="food" th:value="${food.code}" th:checked="${excluded.contains(food.code)}">
+                    <span th:text="${@uiText.catalog(food.name)}"></span>
+                </label>
+            </div>
+        </fieldset>
+        <div class="excluded-foods-actions">
+            <button class="btn btn-pulse" type="submit">[[#{foods.excluded.save}]]</button>
+        </div>
+    </form>
+</main>
+<div th:replace="~{fragments/footer :: footer(false)}"></div>
+</body>
+</html>

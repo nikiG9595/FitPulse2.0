@@ -51,6 +51,19 @@ public class MealPlanHistory {
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalStateException(e); }
     }
 
+    public record DayOverride(LocalDate date, int index, WeeklyMenu.Meal meal) {}
+
+    /** Single-day meal replacements on or after the given date. */
+    java.util.List<DayOverride> overridesFrom(UserMealPlan plan, LocalDate from) {
+        return entities.createQuery("""
+                select o from PersonalMealOverride o where o.planId = :plan and o.mealDate >= :from order by o.mealDate, o.mealIndex
+                """, PersonalMealOverride.class).setParameter("plan", plan.getId()).setParameter("from", from).getResultList()
+                .stream().map(o -> {
+                    try { return new DayOverride(o.getMealDate(), o.getMealIndex(), mapper.readValue(o.getMealJson(), WeeklyMenu.Meal.class)); }
+                    catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalStateException(e); }
+                }).toList();
+    }
+
     public static LocalDate today() { return LocalDate.now(ZoneId.of("Europe/Sofia")); }
 
     String originalMenu(UserMealPlan plan) {

@@ -47,6 +47,7 @@
     <nav class="fp-mobile-only fp-settings" th:aria-label="#{profile.settings}">
         <a th:href="@{/profile/edit}">[[#{ui.personal.details}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
         <a th:href="@{/profile/edit#privacy-settings}">[[#{ui.privacy.settings}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:href="@{/profile/foods}">[[#{foods.excluded.title}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
         <a th:if="${user.publicProfile}" th:href="@{/users/{username}(username=${user.username})}">[[#{ui.view.your.public.profile}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
         <button type="button" data-mobile-setting="language">[[#{language.switch}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></button>
         <button type="button" data-mobile-setting="theme">[[#{mobile.theme}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></button>
@@ -74,6 +75,11 @@
             <a class="profile-tool" th:href="@{/meal-plans/my}">
                 <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('meal')}"></svg></span>
                 <div><h3>[[#{ui.my.plan}]]</h3><p>[[#{ui.your.meals.recipes.and.portions}]]</p></div>
+                <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+            </a>
+            <a class="profile-tool" th:href="@{/profile/foods}">
+                <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg></span>
+                <div><h3>[[#{foods.excluded.title}]]</h3><p>[[#{foods.excluded.tool}]]</p></div>
                 <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
             </a>
             <a class="profile-tool" th:href="@{/profile/favorites}">
