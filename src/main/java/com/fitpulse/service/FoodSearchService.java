@@ -72,11 +72,6 @@ public class FoodSearchService {
         return new SearchResult(parsed.text(), parsed.quantity(), results);
     }
 
-    /** A food from content/extra-foods.json by its code (for "Скорошни" and tests). */
-    public Optional<ExtraFood> extraFood(String code) {
-        return extraFoods.stream().filter(food -> food.code().equals(code)).findFirst();
-    }
-
     private static Food food(ExtraFood food, Quantity quantity) {
         var portions = food.portions().stream().map(p -> new Portion(p.label(), p.grams(), p.piece())).toList();
         return new Food("extra:" + food.code(), food.name(), food.category(), EXTRA_SOURCE,

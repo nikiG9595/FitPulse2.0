@@ -35,5 +35,4 @@ public final class RecipeAssets {
     }
     public static int minutes(WeeklyMenu.Meal meal){var recipe=find(meal.recipeCode(),meal.name());return recipe==null?20:recipe.preparationMinutes();}
     public static List<String> steps(WeeklyMenu.Meal meal){var recipe=find(meal.recipeCode(),meal.name());return recipe==null||!Objects.equals(recipe.meal().preparation(),meal.preparation())?Arrays.stream(meal.preparation().split("(?<=[.!?])\\s+")).filter(s->!s.isBlank()).toList():List.copyOf(recipe.steps());}
-    public static String bucket(String label){if(label.contains("Закуска"))return "breakfast";if(label.contains("Междинно")||label.contains("Междинна")||label.contains("Следобедно")||label.contains("Следобедна"))return "snack";return "main";}
 }

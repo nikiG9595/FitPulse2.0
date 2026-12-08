@@ -122,7 +122,6 @@ public class WellnessService {
     public List<WorkoutEvent> reminders(){return java.util.List.of();}
     @Transactional public void dismissReminder(Long id){ownedEvent(id).setReminderDismissed(true);}
     @Transactional public void programSettings(Long id,String name,boolean active){if(name==null || name.isBlank() || name.length()>150)throw new FitPulseException("Въведете име до 150 знака.");UserProgram p=ownedProgram(id);p.setName(name.trim());p.setActive(active);}
-    public long eventCount(){return events.count();} public long programCount(){return programs.count();}
     @Transactional(readOnly=true) public long savedProgramCount(){return programs.countByListedTrueAndOrigin(UserProgramOrigin.CATALOG);}
     @Transactional(readOnly=true) public long personalProgramCount(){return programs.countByListedTrueAndOrigin(UserProgramOrigin.PERSONAL);}
     @Transactional(readOnly=true) public org.springframework.data.domain.Page<UserProgram> adminUserPrograms(UserProgramOrigin origin,int page){
