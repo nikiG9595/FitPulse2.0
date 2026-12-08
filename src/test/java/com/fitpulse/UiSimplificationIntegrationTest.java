@@ -96,9 +96,11 @@ class UiSimplificationIntegrationTest {
         var revision = java.util.regex.Pattern.compile("name=\"revision\" value=\"([0-9a-f]{64})\"").matcher(card);
         assertThat(revision.find()).isTrue();
         String hash = revision.group(1);
-        var mark = post("/meal-plans/intake/meal").param("planId", activePlan.getId().toString())
+        java.util.function.Supplier<org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder> mark = () -> post("/meal-plans/intake/meal").param("planId", activePlan.getId().toString())
                 .param("date", today.toString()).param("index", "0").param("revision", hash);
-        mvc.perform(mark.with(member)).andExpect(status().isForbidden());
+        // Without a CSRF token nothing is marked: fetch() gets a 403, a plain form post goes back to the start page.
+        mvc.perform(mark.get().with(member).header("Sec-Fetch-Mode", "cors")).andExpect(status().isForbidden());
+        mvc.perform(mark.get().with(member)).andExpect(redirectedUrl("/"));
         mvc.perform(post("/meal-plans/intake/meal").with(member).with(csrf())
                 .param("planId", activePlan.getId().toString()).param("date", today.minusDays(1).toString())
                 .param("index", "0").param("revision", hash).param("eaten", "true")).andExpect(status().isConflict());
@@ -116,7 +118,7 @@ class UiSimplificationIntegrationTest {
                 .param("index", "0").param("revision", hash)).andExpect(status().isConflict());
         mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("checked=\"checked\"")));
-        mvc.perform(mark.with(member).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(mark.get().with(member).with(csrf())).andExpect(status().isNoContent());
         mvc.perform(get("/meal-plans/intake").with(member)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("checked=\"checked\""))));
         mvc.perform(post("/meal-plans/intake/meal").with(member).with(csrf())
@@ -891,31 +893,43 @@ class UiSimplificationIntegrationTest {
         assertThat(admin.indexOf("data-admin-shortcut")).isLessThan(admin.indexOf("data-profile-shortcut"));
         assertThat(admin.indexOf("data-profile-shortcut")).isLessThan(admin.indexOf("fitpulse-menu-toggle"));
     }
-    @Test void adminDotPersistsOnDashboardUntilSuggestionIsProcessed() throws Exception {
+    @Test void adminDotLightsForANewSuggestionUntilTheAdminOpensSuggestions() throws Exception {
+        // The admin's first look sets the starting point; only what arrives after it is new.
+        mvc.perform(get("/").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("nav-notification-dot"))));
         GymSuggestion suggestion=new GymSuggestion();suggestion.setName("Test suggestion");suggestion.setCityName("Test city");suggestion.setAddress("Test address");suggestion.setDetails("Test details");suggestion.setStatus(ContentStatus.PENDING);navSuggestions.saveAndFlush(suggestion);
         mvc.perform(get("/").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("nav-notification-dot")));
-        mvc.perform(get("/admin").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("nav-notification-dot")));
-        assertThat(suggestion.getStatus()).isEqualTo(ContentStatus.PENDING);
-        navGyms.suggestionStatus(suggestion.getId(),ContentStatus.REJECTED,"Reviewed in test");
+        // The dashboard is not a section: the dot stays and the card says what is new.
+        mvc.perform(get("/admin").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("nav-notification-dot"))).andExpect(content().string(org.hamcrest.Matchers.containsString("admin-new-badge")));
+        mvc.perform(get("/admin/suggestions").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("nav-notification-dot"))));
         mvc.perform(get("/").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("nav-notification-dot"))));
+        assertThat(navSuggestions.findById(suggestion.getId()).orElseThrow().getStatus()).isEqualTo(ContentStatus.PENDING);
     }
-    @Test void openingLastUnreadMessageClearsDotOnTheRenderedDetailsPage() throws Exception {
+    @Test void openingTheMessagesSectionClearsTheDotForNewSupportMessages() throws Exception {
+        mvc.perform(get("/").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk());
         var message=navMessages.saveAndFlush(new SupportMessage(SupportCategory.QUESTION,"Test question","Test description","test@example.com",null));
         mvc.perform(get("/admin").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("nav-notification-dot")));
-        assertThat(message.getStatus()).isEqualTo(SupportStatus.NEW);
-        mvc.perform(get("/admin/messages/"+message.getId()).with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("nav-notification-dot"))));
-        assertThat(navMessages.findById(message.getId()).orElseThrow().getStatus()).isEqualTo(SupportStatus.IN_PROGRESS);
+        mvc.perform(get("/admin/messages").with(user(account.getUsername()).roles("ADMIN"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("nav-notification-dot"))));
+        assertThat(navMessages.findById(message.getId()).orElseThrow().getStatus()).isEqualTo(SupportStatus.NEW);
     }
-    @Test void navIndicatorIncludesReviewedCommentAndOpenReportStatusesOnlyForAdmins() {
+    @Test void navIndicatorIsNeverComputedForRegularUsers() {
         var advice=new com.fitpulse.controller.NavigationModelAdvice(null);
-        var gyms=org.mockito.Mockito.mock(GymDirectoryService.class);var support=org.mockito.Mockito.mock(SupportService.class);
-        org.springframework.test.util.ReflectionTestUtils.setField(advice,"gyms",gyms);org.springframework.test.util.ReflectionTestUtils.setField(advice,"support",support);
-        var admin=UsernamePasswordAuthenticationToken.authenticated("admin",null,List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN")));
+        var service=org.mockito.Mockito.mock(com.fitpulse.service.AdminNotifications.class);
+        org.springframework.beans.factory.ObjectProvider<com.fitpulse.service.AdminNotifications> provider=new org.springframework.beans.factory.ObjectProvider<>(){
+            @Override public com.fitpulse.service.AdminNotifications getObject(){return service;}
+            @Override public com.fitpulse.service.AdminNotifications getObject(Object... args){return service;}
+            @Override public com.fitpulse.service.AdminNotifications getIfAvailable(){return service;}
+            @Override public com.fitpulse.service.AdminNotifications getIfUnique(){return service;}};
+        org.springframework.test.util.ReflectionTestUtils.setField(advice,"notifications",provider);
         var member=UsernamePasswordAuthenticationToken.authenticated("member",null,List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_MEMBER")));
-        assertThat(advice.adminTaskIndicator(member).getAsBoolean()).isFalse();org.mockito.Mockito.verifyNoInteractions(gyms,support);
-        org.mockito.Mockito.when(gyms.newCommentCount()).thenReturn(1L);assertThat(advice.adminTaskIndicator(admin).getAsBoolean()).isTrue();
-        org.mockito.Mockito.when(gyms.newCommentCount()).thenReturn(0L);org.mockito.Mockito.when(gyms.reportCount()).thenReturn(1L);assertThat(advice.adminTaskIndicator(admin).getAsBoolean()).isTrue();
-        org.mockito.Mockito.when(gyms.reportCount()).thenReturn(0L);assertThat(advice.adminTaskIndicator(admin).getAsBoolean()).isFalse();
+        var admin=UsernamePasswordAuthenticationToken.authenticated("admin",null,List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN")));
+        var model=new org.springframework.ui.ExtendedModelMap();
+        advice.adminNotifications(model,member);
+        assertThat(((java.util.function.BooleanSupplier)model.get("adminTaskIndicator")).getAsBoolean()).isFalse();org.mockito.Mockito.verifyNoInteractions(service);
+        var counts=new java.util.EnumMap<com.fitpulse.model.entity.AdminSectionSeen.Section,Long>(com.fitpulse.model.entity.AdminSectionSeen.Section.class);
+        counts.put(com.fitpulse.model.entity.AdminSectionSeen.Section.REVIEWS,1L);
+        org.mockito.Mockito.when(service.newCounts("admin")).thenReturn(counts);
+        model=new org.springframework.ui.ExtendedModelMap();advice.adminNotifications(model,admin);
+        assertThat(((java.util.function.BooleanSupplier)model.get("adminTaskIndicator")).getAsBoolean()).isTrue();
     }
 
     @Test void guestHomeIsALandingPageWithSignInLanguageAndThemeInTheTopBar() throws Exception {

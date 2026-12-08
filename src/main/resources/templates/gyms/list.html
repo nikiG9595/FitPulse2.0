@@ -24,5 +24,5 @@
     </div>
 </div>
 <div class="fit-card mt-4" th:if="${gyms.empty}">[[#{ui.no.gyms.match.the.filters}]]</div>
-<nav class="d-flex flex-wrap align-items-center gap-3 mt-4" th:aria-label="#{ui.gym.pages}" th:if="${gyms.totalPages>1}"><a class="btn btn-outline-dark" th:if="${gyms.hasPrevious()}" th:href="@{/gyms(city=${city},q=${q},page=${gyms.number-1})}">[[#{ui.previous}]]</a><span th:text="#{ui.page}+${gyms.number+1}+#{ui.of}+${gyms.totalPages}"></span><a class="btn btn-outline-dark" th:if="${gyms.hasNext()}" th:href="@{/gyms(city=${city},q=${q},page=${gyms.number+1})}">[[#{ui.next}]]</a></nav>
+<nav th:replace="~{fragments/pager :: pager(${gyms}, #{ui.gym.pages})}"></nav>
 </main><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

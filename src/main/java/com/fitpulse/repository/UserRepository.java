@@ -13,6 +13,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> lockForLibrary(@org.springframework.data.repository.query.Param("id") UUID id);
     Optional<User> findByGoogleSubject(String subject);
     Optional<User> findByUsername(String username);
+    long countByCreatedAtAfter(java.time.LocalDateTime time);
     List<User> findTop2ByEmailIgnoreCase(String email);
 
     boolean existsByUsername(String username);

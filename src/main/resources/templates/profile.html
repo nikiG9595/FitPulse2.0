@@ -105,18 +105,21 @@
 
     <nav class="fp-profile-group fp-profile-more" aria-labelledby="profile-more-title">
         <h2 id="profile-more-title">[[#{profile.more.title}]]</h2>
-        <a th:href="@{/support}"><span class="fp-profile-row-text"><span>[[#{ui.help.and.feedback}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <a th:href="@{/terms}"><span class="fp-profile-row-text"><span>[[#{legal.terms.title}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <a th:href="@{/privacy}"><span class="fp-profile-row-text"><span>[[#{legal.privacy.title}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <a th:href="@{/cookies}"><span class="fp-profile-row-text"><span>[[#{legal.cookies.title}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <a th:href="@{/terms}+'#licenses'"><span class="fp-profile-row-text"><span>[[#{legal.licenses}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <button type="button" data-media-settings hidden><span class="fp-profile-row-text"><span>[[#{profile.more.media}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></button>
+        <!-- Small links side by side, like the bottom of the start page. -->
+        <div class="fp-profile-more-links">
+            <a th:href="@{/support}">[[#{ui.help.and.feedback}]]</a>
+            <a th:href="@{/terms}">[[#{legal.terms.title}]]</a>
+            <a th:href="@{/privacy}">[[#{legal.privacy.title}]]</a>
+            <a th:href="@{/cookies}">[[#{legal.cookies.title}]]</a>
+            <a th:href="@{/terms}+'#licenses'">[[#{legal.licenses}]]</a>
+            <button type="button" data-media-settings hidden>[[#{profile.more.media}]]</button>
+        </div>
     </nav>
 
     <nav class="fp-profile-group" sec:authorize="hasRole('ADMIN')" th:aria-label="#{nav.admin}">
         <a th:href="@{/admin}">
             <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('bell')}"></svg></span>
-            <span class="fp-profile-row-text"><span>[[#{nav.admin}]]</span></span>
+            <span class="fp-profile-row-text"><span>[[#{nav.admin}]]<span th:replace="~{fragments/admin-new :: dot}"></span></span></span>
             <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
         </a>
     </nav>

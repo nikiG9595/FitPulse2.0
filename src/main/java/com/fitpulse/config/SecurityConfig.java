@@ -28,6 +28,9 @@ public class SecurityConfig {
         return http.addFilterBefore(new ProfilePhotoUploadFilter(),
                         org.springframework.security.web.csrf.CsrfFilter.class)
                 .authorizeHttpRequests(auth -> auth
+                        // The FitPulse error pages must render for everyone, guests included.
+                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/error").permitAll()
                         // Match every HTTP method explicitly, independently of MVC handler matching.
                         // Keep these protected namespaces before all public/static-resource rules.
                         .requestMatchers(
@@ -60,10 +63,38 @@ public class SecurityConfig {
                             boolean loginRequired = path.matches("/(?:meal-plans|programs|training-sessions)(?:/.*)?") || path.equals("/suggest-gym") || path.matches("/gyms/[^/]+/(?:favorite|review)") || path.startsWith("/reviews/");
                             // Also send expired/absent-session form submissions to login; CSRF remains enforced for signed-in users.
                             if (guest && loginRequired) navigation.beginAuthentication(request, response);
+                            else if (exception instanceof org.springframework.security.web.csrf.CsrfException && wantsPage(request))
+                                expiredForm(request, response, guest, navigation);
                             else response.sendError(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
                         }))
                 .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/").permitAll())
                 .build();
+    }
+
+    /** A browser page load or form post, as opposed to fetch()/XHR, which should keep getting a plain 403. */
+    static boolean wantsPage(jakarta.servlet.http.HttpServletRequest request) {
+        if ("navigate".equals(request.getHeader("Sec-Fetch-Mode"))) return true;
+        if (request.getHeader("X-Requested-With") != null || "cors".equals(request.getHeader("Sec-Fetch-Mode"))) return false;
+        String accept = request.getHeader("Accept");
+        return accept == null || accept.contains("text/html") || accept.contains("*/*");
+    }
+
+    /**
+     * A form sent with a missing or stale CSRF token, e.g. a sign-in page restored by iOS from the home screen,
+     * or autofill submitting the form twice. Instead of a 403 page: a signed-in user goes to the start page,
+     * a guest gets a fresh sign-in page (with a new token) that says the session expired.
+     */
+    static void expiredForm(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response,
+                            boolean guest, AuthReturnNavigation navigation) throws java.io.IOException {
+        String target = "/";
+        if (guest) {
+            target = "/login?expired";
+            String returnTo = request.getParameter("returnTo");
+            String internal = returnTo == null || returnTo.isBlank() ? null : navigation.internal(returnTo, request);
+            if (internal != null)
+                target += "&returnTo=" + java.net.URLEncoder.encode(internal, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + target));
     }
 
     @Bean

@@ -23,6 +23,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -122,7 +123,9 @@ class ProgressControllerSecurityTest {
                         .with(user("member").roles("MEMBER"))
                         .param("weight", "75.5")
                         .param("recordedAt", "2025-01-01"))
-                .andExpect(status().isForbidden());
+                .andExpect(redirectedUrl("/"));
+        // The form is refused: nothing is saved, the user only lands on the start page.
+        org.mockito.Mockito.verifyNoInteractions(progressService);
     }
 
     @Test

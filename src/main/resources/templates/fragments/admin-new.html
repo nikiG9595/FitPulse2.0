@@ -1,0 +1,13 @@
+<!--/* Admin notifications. badge(section): "Ново · N" on an admin section card (USERS, MESSAGES, REVIEWS, SUGGESTIONS).
+       dot: the red dot next to "Администрация" when anything is new. Both are rendered only for admins.
+       Note: map[section] in SpEL would read the literal key "section", hence get(section). */-->
+<th:block th:fragment="badge(section)" xmlns:th="http://www.thymeleaf.org"
+          th:with="n=${adminNewCounts != null ? adminNewCounts.get(section) : null}">
+    <span class="admin-new-badge" th:if="${n != null and n > 0}">[[#{admin.new}]] · [[${n}]]</span>
+</th:block>
+
+<th:block th:fragment="dot" xmlns:th="http://www.thymeleaf.org">
+    <span class="admin-menu-dot" th:if="${adminTaskIndicator != null and adminTaskIndicator.getAsBoolean()}">
+        <span class="visually-hidden">[[#{ui.new.administrative.tasks}]]</span>
+    </span>
+</th:block>

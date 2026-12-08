@@ -26,12 +26,15 @@ public class AuthController {
     private org.springframework.security.authentication.AuthenticationManager authenticationManager;
     @GetMapping("/login")
     public String login(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, Model model) {
+        // Never stored: a sign-in page restored from a cache would post a stale CSRF token.
+        response.setHeader("Cache-Control", "no-store");
         model.addAttribute("authReturnTo", navigation.capture(request, response));
         return "auth/login";
     }
 
     @GetMapping("/register")
     public String register(Model model, jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
         model.addAttribute("authReturnTo", navigation.capture(request, response));
         model.addAttribute("registerRequest", new RegisterRequest());
         return "auth/register";

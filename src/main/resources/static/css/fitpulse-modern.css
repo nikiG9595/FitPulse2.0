@@ -179,7 +179,9 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 }
 .fp-today-header h1 { margin: 2px 0 4px; font-size: clamp(28px, 4vw, 40px); line-height: 1.05; overflow-wrap: anywhere; }
 .fp-today-header p { margin: 0; color: var(--fp-muted); }
-.fp-today-date { font-size: 13px; font-weight: 700; text-transform: capitalize; }
+.fp-today-date { font-size: 13px; font-weight: 700; }
+/* "Вторник, 8 декември": only the first letter is capital, the month stays lowercase. */
+.fp-today-date::first-letter { text-transform: uppercase; }
 .fp-today-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .fp-today-main { flex: 999 1 520px; min-width: 0; }
 .fp-today-side { flex: 1 1 300px; display: grid; gap: 14px; }
@@ -324,9 +326,6 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 .fp-intake-management { padding: 14px; }
 .fp-intake-history { color: var(--fp-muted); font-size: 13px; }
 
-/* Program covers (own photo or the shared FitPulse one), above the card text. */
-.program-library .fp-program-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 30%; }
-
 /* ---- Phones ---- */
 @media (max-width: 767px) {
   /* Every page starts below the fixed header. Before navigation.js measures the header, assume its usual
@@ -356,9 +355,6 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
   :root body .fp-mobile-tabs a[aria-current="page"] { background: var(--fp-accent-soft); color: var(--fp-accent-hover); }
   :root:not([data-bs-theme="light"]) body .fp-mobile-tabs a[aria-current="page"] { color: var(--fp-accent-hover); }
   :root { --fp-tab-height: calc(84px + env(safe-area-inset-bottom)); }
-
-  /* Profile: "Моите тренировки" and "Моят режим" are already in the bottom tabs. */
-  .profile-overview .profile-tool-wide-only { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -446,8 +442,6 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 .fp-landing-platforms > div { padding: 16px; border: 1px solid var(--fp-border); border-radius: var(--fp-radius-xs); background: var(--fp-surface); }
 .fp-landing-platforms h3 { font-size: 1rem; }
 .fp-landing-platforms ol { display: grid; gap: 6px; margin: 0; padding-left: 20px; color: var(--fp-muted); font-size: .95rem; line-height: 1.45; }
-.fp-landing-language { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; font-size: .9rem; }
-.fp-landing-language .language-toggle:not([hidden]) { display: inline-grid; place-items: center; min-width: 44px; height: 36px; border: 1px solid var(--fp-border); border-radius: var(--fp-radius-xs); background: var(--fp-field); color: var(--fp-text); font-weight: 800; }
 
 :root[data-bs-theme="light"] .fp-phone { background: #1A1D24; }
 
@@ -656,7 +650,7 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 .fp-offplan-search label, .fp-offplan-field > span, .fp-offplan-per100 legend { display: block; margin: 0 0 6px; font-size: .88rem; font-weight: 700; }
 .fp-offplan-search-row { display: flex; gap: 8px; }
 :root body .fp-offplan-dialog .form-control { min-height: 48px; border-radius: 12px; background: var(--fp-field); color: var(--fp-text); border-color: var(--fp-border); font-size: 16px; }
-:root body .fp-offplan-scan { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border: 1px solid var(--fp-border); border-radius: 12px; background: var(--fp-field); color: var(--fp-accent-hover); }
+:root body .fp-offplan-scan { display: grid; flex: none; place-items: center; grid-auto-flow: column; gap: 6px; width: auto; padding: 0 12px; height: 48px; font-size: .88rem; font-weight: 700; border: 1px solid var(--fp-border); border-radius: 12px; background: var(--fp-field); color: var(--fp-accent-hover); }
 .fp-offplan-scan[hidden] { display: none; }
 .fp-offplan-help { margin: 6px 0 0; color: var(--fp-muted); font-size: .8rem; line-height: 1.4; }
 .fp-offplan-camera { display: grid; gap: 8px; margin-top: 10px; }
@@ -696,3 +690,67 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 @media (max-width: 767px) {
   :root body .fp-offplan-dialog { inset: auto 0 0; width: min(100%, 580px); max-width: none; max-height: 92dvh; margin: 0 auto; padding-bottom: max(18px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
 }
+
+/* "Добави извън режима": the header and the field stay in place, only the results scroll.
+   On phones the sheet ends above the keyboard (--fp-vv-* come from visualViewport in off-plan.js). */
+:root body .fp-offplan-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+:root body .fp-offplan-dialog .fp-offplan-dialog-head { position: static; flex: none; }
+.fp-offplan-step[data-offplan-step="search"]:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.fp-offplan-search { flex: none; }
+.fp-offplan-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.fp-offplan-edit:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 767px) {
+  :root body .fp-offplan-dialog[open] { bottom: var(--fp-vv-bottom, 0px); max-height: min(92dvh, calc(var(--fp-vv-height, 100dvh) - 8px)); }
+}
+
+/* Shared pager (fragments/pager.html): "← | Страница [N ▾] от M | →" on one line. */
+.fp-pager { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 8px; margin: 24px 0 8px; }
+:root body .fp-pager-step {
+  display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1px solid var(--fp-border); border-radius: 12px;
+  background: var(--fp-field); color: var(--fp-text); font-size: 1.15rem; font-weight: 800; text-decoration: none;
+}
+:root body a.fp-pager-step:hover { border-color: var(--fp-accent); color: var(--fp-accent-hover); }
+:root body .fp-pager-step.is-disabled { opacity: .35; }
+.fp-pager-form { margin: 0; }
+.fp-pager-label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--fp-text); font-weight: 700; white-space: nowrap; }
+:root body .fp-pager-select {
+  min-height: 44px; padding: 0 30px 0 12px; border: 1px solid var(--fp-border); border-radius: 12px; background-color: var(--fp-field);
+  color: var(--fp-text); font: inherit; font-size: 16px; cursor: pointer;
+}
+:root body .fp-pager-go { min-height: 44px; margin-left: 8px; padding: 0 12px; border: 1px solid var(--fp-border); border-radius: 12px; background: var(--fp-field); color: var(--fp-text); }
+
+/* Profile → "Още": small links side by side, like the bottom of the start page. */
+.fp-profile-more-links { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 14px 14px; }
+:root body .fp-profile-more-links :is(a, button) {
+  padding: 4px 0; border: 0; background: none; color: var(--fp-muted); font-size: .85rem; font-weight: 500; text-decoration: none;
+}
+:root body .fp-profile-more-links :is(a, button):hover { color: var(--fp-accent-hover); text-decoration: underline; }
+:root body .fp-profile-more-links button[hidden] { display: none; }
+
+/* Admin notifications: red dot next to "Администрация" (menu ☰, profile) and "Ново · N" on admin section cards. */
+.admin-menu-dot { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: #ff354c; vertical-align: middle; }
+.admin-new-badge {
+  display: inline-flex; align-self: flex-start; margin-top: 6px; padding: 2px 8px; border-radius: 999px;
+  background: rgb(255 53 76 / 14%); color: #ff5a6e; font-size: .75rem; font-weight: 800;
+}
+:root[data-bs-theme="light"] .admin-new-badge { background: rgb(214 40 62 / 10%); color: #c62839; }
+
+/* Manrope has Bulgarian letterforms (OpenType "locl", switched on by lang="bg"): т looks like m, д like g, в like b,
+   so "Остават" read as "Оставам". Standard Cyrillic forms everywhere. */
+:root body, :root body :is(button, input, select, textarea) { font-feature-settings: "locl" 0; }
+
+/* Daily intake over 100%: the ring stays full orange, the excess is a second lap in soft light red; the text stays neutral. */
+:root body .fp-intake-ring.is-over {
+  background: conic-gradient(#ff9a9a var(--fp-intake-over), var(--intake-accent) 0);
+}
+:root[data-bs-theme="light"] body .fp-intake-ring.is-over {
+  background: conic-gradient(#f4a3a3 var(--fp-intake-over), var(--intake-accent) 0);
+}
+:root body .fp-intake-remaining.fp-intake-over strong { color: var(--fp-text); }
+
+/* Signed-in start page follows the theme: style.css paints .home-page dark, and theme.css's "body :is(.home-page)"
+   only reaches descendants of body, so in the light theme the page stayed black with dark text. */
+:root body.home-page.fp-member-home { background: var(--fp-bg); color: var(--fp-text); }
+/* Same for its top bar: fitpulse-2.css keeps the logo and icons white for the dark landing, unreadable on the light bar. */
+:root[data-bs-theme="light"] body.home-page.fp-member-home .fit-nav :is(.navbar-brand, .nav-actions > .nav-icon-button, .nav-preferences .nav-icon-button) { color: var(--fp-text); }
+:root[data-bs-theme="light"] body.home-page.fp-member-home .fit-nav .navbar-brand span { color: var(--fp-accent-hover); }

@@ -202,12 +202,6 @@ a:hover { color:var(--bs-link-hover-color); }
 .fit-nav .navbar-brand span { color:#FF6728; }
 :root body .fit-nav .nav-link:is(:hover,[aria-current="page"]) { color:var(--fp-accent-hover);background:var(--fp-field); }
 :root body .fitpulse-toast { border-color:var(--fp-accent); }
-/* Preserve the homepage artwork and blend its surrounding surfaces into the palette. */
-:root body .home-intro { background:radial-gradient(circle at 78% 0,#FF67281F,transparent 42%),var(--fp-bg); }
-:root body .home-intro::after,:root body .home-hero-image::before { background:linear-gradient(180deg,transparent,var(--fp-bg)); }
-:root body .home-hero-image::before { background:linear-gradient(180deg,var(--fp-bg),transparent); }
-:root body .home-hero-image::after { background:linear-gradient(0deg,var(--fp-bg),transparent); }
-:root body .home-access-section::before { background:linear-gradient(180deg,transparent,var(--fp-bg)); }
 ::selection { color:var(--fp-bg);background:var(--fp-focus); }
 
 :root body :is(.trainer-card-image,.trainer-portrait,.program-facts span,.trainer-experience){background:var(--fp-field);color:var(--fp-text);border-color:var(--fp-border)}
@@ -331,20 +325,7 @@ html[lang="en"] .fitpulse-banner { position:relative;container-type:size;overflo
 .fitpulse-banner + main.page {
     padding-top: 24px;
 }
-
-.home-page .home-intro {
-    padding: calc(var(--fitpulse-header-height, 64px) + clamp(20px, 4vw, 44px)) 16px clamp(16px, 3vw, 32px);
-}
-.home-page .home-intro h1 {
-    margin-bottom: 18px;
-    font-size: clamp(1.9rem, 5vw, 3.75rem);
-    white-space: normal;
-}
-.home-page .home-actions { flex-direction: row; gap: 8px; }
-.home-page .home-actions .btn,
 .home-page .home-support-footer .btn { width: auto; min-width: 0; min-height: 44px; padding: 9px 12px; }
-.home-page .home-hero-image { margin: 0; }
-.home-page .home-hero-image img { max-height: 60vh; }
 .home-page .home-support-footer { padding: 12px 0; }
 
 .about-page .page-title p { max-width: 64ch; }
@@ -369,11 +350,7 @@ html[lang="en"] .fitpulse-banner { position:relative;container-type:size;overflo
     .fit-nav.nav-public .navbar-nav { gap: 2px; }
     .fit-nav.nav-public .navbar-nav :is(.nav-link,.btn) { font-size: .76rem; padding-inline: 5px; }
 }
-
-:root[data-bs-theme="light"] body .home-intro h1 span { color:var(--fp-accent-hover); }
 :root[data-bs-theme="light"] .fit-nav .navbar-brand span { color:var(--fp-accent-hover); }
-:root[data-bs-theme="light"] body .home-hero-image::before,
-:root[data-bs-theme="light"] body .home-hero-image::after { content:none; }
 
 :root[data-bs-theme="light"] body :is(.nutrition-meal,.anatomy-muscle-tooltip,.favorite-shortcut) {
     background:var(--fp-surface);color:var(--fp-text);border-color:var(--fp-border);
@@ -383,9 +360,6 @@ html[lang="en"] .fitpulse-banner { position:relative;container-type:size;overflo
 }
 :root[data-bs-theme="light"] body :is(.program-detail-header,.program-card-visual) {
     background:var(--fp-accent-soft);color:var(--fp-accent-hover);
-}
-:root[data-bs-theme="light"] body .program-card-visual :is(.meal-visual-ring,.goal-pill) {
-    background:var(--fp-surface);color:var(--fp-accent-hover);
 }
 :root[data-bs-theme="light"] body :is(.personal-data-values dt,.history-row time,.meal-macro-line,.plan-intro p,.fitpulse-toast span) {
     color:var(--fp-muted);
@@ -528,154 +502,6 @@ html[lang="en"] .fitpulse-banner { position:relative;container-type:size;overflo
 
 @media (max-width: 767px) {
     .gym-detail-layout { grid-template-columns: minmax(0, 1fr); }
-}
-
-.profile-overview .profile-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-    align-items: stretch;
-    gap: 0;
-    padding: 18px 0;
-}
-
-.profile-overview :is(.profile-identity, .profile-progress, .profile-actions) {
-    min-width: 0;
-    padding-inline: clamp(14px, 2vw, 26px);
-}
-
-.profile-overview :is(.profile-identity, .profile-progress) {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.profile-overview :is(.profile-progress, .profile-actions) {
-    border-inline-start: 1px solid var(--fp-border);
-}
-
-.profile-overview .profile-avatar {
-    width: 60px;
-    height: 60px;
-    border-width: 1px;
-    border-radius: 50%;
-    box-shadow: none;
-}
-
-.profile-overview .profile-avatar .ui-icon {
-    width: 29px;
-    height: 29px;
-}
-
-.profile-overview .profile-intro h1 {
-    font-size: clamp(1.2rem, 2vw, 1.65rem);
-    line-height: 1.25;
-    letter-spacing: normal;
-}
-
-.profile-overview .profile-username {
-    font-size: .9rem;
-    margin-bottom: 6px;
-}
-
-.profile-overview .privacy-badge {
-    padding: 4px 8px;
-}
-
-.profile-overview .profile-bio {
-    margin: 6px 0 0;
-    font-size: .85rem;
-}
-
-.profile-overview .profile-progress h2 {
-    margin: 0 0 4px;
-    font-size: 1.05rem;
-    font-weight: 800;
-}
-
-.profile-overview .profile-progress p {
-    margin: 0 0 8px;
-    font-size: .85rem;
-}
-
-.profile-overview .profile-progress .btn {
-    color: var(--fp-accent-hover);
-    border-color: var(--fp-accent);
-}
-
-.profile-overview .profile-progress .btn:hover {
-    background: var(--fp-accent-soft);
-}
-
-.profile-overview .profile-actions {
-    width: auto;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    text-align: center;
-}
-
-.profile-overview .profile-section-heading {
-    margin: 28px 0 14px;
-}
-
-.profile-overview .profile-section-heading h2 {
-    margin-bottom: 0;
-}
-
-.profile-overview .profile-tools {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.profile-overview .profile-tool {
-    align-items: center;
-    gap: 10px;
-    padding: 14px;
-}
-
-.profile-overview .profile-tool h3 {
-    margin: 0 0 4px;
-    line-height: 1.25;
-}
-
-.profile-overview .profile-tool p {
-    font-size: .82rem;
-    line-height: 1.4;
-}
-
-.profile-overview .tool-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-}
-
-.profile-overview .tool-icon .ui-icon {
-    width: 20px;
-    height: 20px;
-}
-
-.profile-overview .profile-tool > .ui-icon {
-    align-self: center;
-    color: var(--fp-accent-hover);
-}
-
-@media (max-width: 991px) {
-    .profile-overview .profile-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 767px) {
-    .profile-overview .profile-header { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
-    .profile-overview :is(.profile-identity, .profile-progress, .profile-actions) { padding: 14px 0; }
-    .profile-overview :is(.profile-progress, .profile-actions) {
-        border-inline-start: 0;
-        border-block-start: 1px solid var(--fp-border);
-    }
-}
-
-@media (max-width: 575px) {
-    .profile-overview .profile-tools { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media print {

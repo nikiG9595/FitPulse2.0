@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `fitpulse-static-${scope.pathname}-`;
-const cacheName = `${cachePrefix}v4`;
+const cacheName = `${cachePrefix}v5`;
 const assets = new Map(Object.entries({
     'css/bootstrap-5.3.3.min.css': 'text/css',
     'css/style.css': 'text/css',
@@ -24,10 +24,20 @@ self.addEventListener('activate', event => {
         .map(key => caches.delete(key)))));
 });
 
+// Never cached: sign-in, sign-out and registration, and no HTML page at all
+// (pages hold forms with a CSRF token that is valid only for the current session).
+const neverCached = /^\/(?:login|logout|register)(?:[/?#]|$)/;
+
+function cacheable(request) {
+    if (request.mode === 'navigate' || request.destination === 'document') return false;
+    const path = new URL(request.url).pathname.slice(scope.pathname.length - 1);
+    return !neverCached.test(path);
+}
+
 self.addEventListener('fetch', event => {
     const request = event.request;
     const type = assets.get(request.url);
-    if (request.method !== 'GET' || request.mode === 'navigate' || !type ||
+    if (request.method !== 'GET' || !type || !cacheable(request) ||
         request.headers.has('Authorization') || request.headers.has('Range')) return;
     event.respondWith(loadAsset(request.url, type));
 });
@@ -37,7 +47,8 @@ async function loadAsset(url, type) {
     try {
         const response = await fetch(url, { credentials: 'omit', redirect: 'error' });
         const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim();
-        if (response.ok && (typeof type === 'string' ? type === mime : type.test(mime))) {
+        // Error responses (4xx/5xx) and HTML are never stored.
+        if (response.ok && mime !== 'text/html' && (typeof type === 'string' ? type === mime : type.test(mime))) {
             try {
                 const cache = await caches.open(cacheName);
                 await cache.put(url, response.clone());

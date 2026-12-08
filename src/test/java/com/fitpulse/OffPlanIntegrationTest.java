@@ -102,7 +102,10 @@ class OffPlanIntegrationTest {
         assertThat(entries.findAllByUserAndDateOrderByTimeAscIdAsc(bob, today)).isEmpty();
 
         // Without a CSRF token nothing is deleted either.
-        mvc.perform(post("/meal-plans/off-plan/" + aliceEntry + "/delete").with(as(bob))).andExpect(status().isForbidden());
+        mvc.perform(post("/meal-plans/off-plan/" + aliceEntry + "/delete").with(as(bob)).header("Sec-Fetch-Mode", "cors")).andExpect(status().isForbidden());
+        // A plain form post (no fetch) goes back to the start page instead of an error page; still nothing is deleted.
+        mvc.perform(post("/meal-plans/off-plan/" + aliceEntry + "/delete").with(as(bob))).andExpect(status().is3xxRedirection());
+        assertThat(entries.findById(aliceEntry)).isPresent();
 
         // Alice can repeat and delete her own entry.
         mvc.perform(post("/meal-plans/off-plan/" + aliceEntry + "/repeat").with(as(alice)).with(csrf())

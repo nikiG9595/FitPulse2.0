@@ -89,7 +89,9 @@ public class FoodSearchService {
             portions.add(new Portion(label, portion.getGrams().doubleValue(), isPiece));
             if (portions.size() == 6) break;
         }
-        return new Food("usda:" + food.getSourceId(), name, food.getNameEn(), USDA_SOURCE,
+        // Under the name: the USDA category in the user's language (e.g. "Fats and Oils" → "Мазнини"), not the English name.
+        return new Food("usda:" + food.getSourceId(), name,
+                UsdaCategories.label(food.getCategory(), org.springframework.context.i18n.LocaleContextHolder.getLocale()), USDA_SOURCE,
                 new Per100(food.getKcal().doubleValue(), food.getProtein().doubleValue(), food.getCarbs().doubleValue(), food.getFat().doubleValue()),
                 portions, grams(quantity, portions));
     }

@@ -41,16 +41,19 @@
         </label>
         <div class="fp-intake-summary" th:if="${intake.plan != null}"
              th:with="percent=${planned.calories > 0 ? consumed.calories / planned.calories * 100 : 0}">
-            <div class="fp-intake-ring" aria-hidden="true"
-                 th:style="'--fp-intake-progress:' + ${percent > 100 ? 100 : percent} + '%'">
+            <!--/* Over 100%: the ring stays full orange and the excess runs as a second, soft red lap. */-->
+            <div class="fp-intake-ring" aria-hidden="true" th:classappend="${percent > 100 ? 'is-over' : ''}"
+                 th:style="'--fp-intake-progress:' + ${percent > 100 ? 100 : percent} + '%;--fp-intake-over:' + ${percent > 200 ? 100 : (percent > 100 ? percent - 100 : 0)} + '%'">
                 <strong>[[${#numbers.formatDecimal(percent,1,0)}]]%</strong>
             </div>
             <div>
                 <h2 id="daily-intake-title">[[#{mobile.intake.title}]]</h2>
                 <p class="fp-intake-energy" aria-live="polite"><strong>[[${#numbers.formatDecimal(consumed.calories,1,0)}]]</strong>
                     / [[${#numbers.formatDecimal(planned.calories,1,0)}]] [[#{mobile.intake.kcal}]]</p>
-                <p class="fp-intake-remaining">[[#{mobile.intake.remaining}]]
-                    <strong>[[${#numbers.formatDecimal(planned.calories > consumed.calories ? planned.calories - consumed.calories : 0,1,0)}]] [[#{mobile.intake.kcal}]]</strong></p>
+                <p class="fp-intake-remaining" th:if="${consumed.calories <= planned.calories}">[[#{mobile.intake.remaining}]]
+                    <strong>[[${#numbers.formatDecimal(planned.calories - consumed.calories,1,0)}]] [[#{mobile.intake.kcal}]]</strong></p>
+                <p class="fp-intake-remaining fp-intake-over" th:unless="${consumed.calories <= planned.calories}">
+                    <strong>+[[${#numbers.formatDecimal(consumed.calories - planned.calories,1,0)}]] [[#{mobile.intake.kcal}]]</strong> [[#{mobile.intake.over}]]</p>
             </div>
         </div>
         <div th:if="${intake.plan == null}" class="fp-intake-empty">

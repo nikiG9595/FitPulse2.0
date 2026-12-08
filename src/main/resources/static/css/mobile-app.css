@@ -122,42 +122,7 @@ body:has(.fp-mobile-tabs) .media-choice { bottom: calc(var(--fp-tab-height) + 10
 .fp-mobile-tabs .ui-icon { width: 19px; height: 19px; }
 .fp-mobile-tabs a[aria-current="page"] { color: var(--fp-accent-hover); }
 :root:not([data-bs-theme="light"]) .fp-mobile-tabs a[aria-current="page"] { color: var(--fp-accent); }
-
-body.fp-member-home > .home-layout { display: none; }
-.fp-mobile-home {
-    display: grid;
-    gap: 11px;
-    width: min(100%, 40rem);
-    margin-inline: auto;
-    padding: calc(var(--fitpulse-header-height, 47px) + 12px) var(--fp-app-gutter) 12px;
-}
-.fp-home-welcome h1 {
-    margin: 0 0 4px;
-    font-size: var(--fp-mobile-title);
-    font-weight: 850;
-    letter-spacing: -.045em;
-    overflow-wrap: anywhere;
-}
-.fp-home-welcome {
-    display: grid;
-    align-content: center;
-    position: relative;
-    isolation: isolate;
-    min-height: clamp(160px, 48vw, 260px);
-    padding-block: 8px;
-}
-.fp-home-welcome::after {
-    position: absolute;
-    z-index: -1;
-    inset: 0 calc(-1 * var(--fp-app-gutter)) 0 40%;
-    content: "";
-    background: url("../images/pwa/fitness-hero.jpg") right 12% / auto 115% no-repeat;
-    mask-image: linear-gradient(90deg, transparent, #000 48%), linear-gradient(0deg, transparent, #000 30%);
-    mask-composite: intersect;
-}
-.fp-home-welcome :is(h1, p) { max-width: 57%; }
-.fp-home-welcome p, .fp-home-progress p { margin: 0; color: var(--fp-muted); font-size: .88rem; }
-.fp-home-welcome h1 { line-height: 1.05; }
+.fp-home-progress p { margin: 0; color: var(--fp-muted); font-size: .88rem; }
 .fp-home-progress { grid-row: 2; position: relative; }
 .fp-home-progress .fp-progress-title a::after { position: absolute; inset: 0; border-radius: 16px; content: ""; }
 .fp-home-trend:not([hidden]) { display: block; width: 100%; height: 35px; margin-top: 5px; color: var(--fp-accent-hover); }
@@ -181,7 +146,6 @@ body.fp-member-home > .home-layout { display: none; }
     text-align: start;
 }
 .fp-install-button .ui-icon { flex: none; width: 17px; height: 17px; }
-.fp-home-hero .fp-install-button { color: #ffac83; }
 .nav-member .fp-install-menu-item .fp-install-button { width: 100%; padding-inline: 12px; }
 .nav-public .fp-install-menu-item .fp-install-button { justify-content: center; min-width: 42px; }
 .nav-public .fp-install-menu-item .fp-install-button span {
@@ -233,7 +197,7 @@ body.fp-member-home > .home-layout { display: none; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
 }
-.fp-home-shortcuts a, .fp-home-progress, .fp-profile-metrics {
+.fp-home-shortcuts a, .fp-home-progress {
     min-width: 0;
     background: var(--fp-surface);
     border: 1px solid var(--fp-border);
@@ -255,20 +219,19 @@ body.fp-member-home > .home-layout { display: none; }
 .fp-shortcut-top .ui-icon:last-child { width: 15px; height: 15px; color: var(--fp-muted); }
 .fp-progress-title { display: flex; align-items: center; gap: 8px; }
 .fp-progress-title > .ui-icon { width: 22px; height: 22px; color: var(--fp-accent-hover); }
-.fp-progress-title h2, .fp-profile-metrics h2 { margin: 0; font-weight: 800; font-size: 1.05rem; }
+.fp-progress-title h2 { margin: 0; font-weight: 800; font-size: 1.05rem; }
 .fp-progress-title a { display: grid; place-items: center; color: var(--fp-accent-hover); margin-inline-start: auto; width: 44px; height: 44px; }
 .fp-progress-title a .ui-icon { width: 20px; height: 20px; }
-.fp-home-progress dl, .fp-profile-metrics dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+.fp-home-progress dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
 .fp-home-progress dl[hidden] { display: none; }
-.fp-home-progress dl > div, .fp-profile-metrics dl > div {
+.fp-home-progress dl > div {
     flex: 1 1 80px;
     padding: 8px;
     border-radius: 12px;
     background: var(--fp-field);
 }
-.fp-home-progress dt, .fp-profile-metrics dt { color: var(--fp-muted); font-size: .72rem; }
-.fp-home-progress dd, .fp-profile-metrics dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; }
-.fp-profile-metrics dd span { color: var(--fp-muted); font-size: .75rem; }
+.fp-home-progress dt { color: var(--fp-muted); font-size: .72rem; }
+.fp-home-progress dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; }
 
 body:has(.fp-mobile-tabs) main.container.page {
     --bs-gutter-x: calc(2 * var(--fp-app-gutter));
@@ -326,8 +289,7 @@ body:has(.fp-mobile-tabs) main.container.page {
     padding: 8px;
     border-radius: 14px;
 }
-.program-library .program-filter-panel > fieldset:not(.fp-desktop-label),
-.fp-goal-shortcuts {
+.program-library .program-filter-panel > fieldset:not(.fp-desktop-label) {
     grid-column: 1 / -1;
 }
 .fp-level-filter { display: block; min-width: 0; }
@@ -338,7 +300,6 @@ body:has(.fp-mobile-tabs) main.container.page {
     font-weight: 650;
     margin: 0 0 3px;
 }
-.fp-goal-shortcuts,
 .program-library .filter-buttons[data-filter="location"] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -371,7 +332,6 @@ body:has(.fp-mobile-tabs) main.container.page {
     color: var(--fp-accent-hover);
     border-color: color-mix(in srgb, var(--fp-accent) 32%, transparent);
 }
-.nutrition-catalog .fp-goal-shortcuts { margin-bottom: 8px; }
 .library-page .library-results { margin-block: 6px; min-height: 32px; }
 .library-page .library-results p { margin: 0; }
 .library-page .library-results .filter-reset { min-height: 40px; }
@@ -383,9 +343,7 @@ body:has(.fp-mobile-tabs) main.container.page {
     box-shadow: var(--fp-mobile-card-shadow);
 }
 .program-library .library-card[hidden] { display: none; }
-.program-library .library-card-description, .nutrition-catalog .meal-catalog-description { font-size: .84rem; line-height: 1.45; }
-.program-library .library-card-actions { padding-top: 9px; gap: 6px; }
-.program-library .program-card-tags { margin-block: 5px; }
+.nutrition-catalog .meal-catalog-description { font-size: .84rem; line-height: 1.45; }
 .nutrition-catalog .meal-catalog-photo { width: 100%; height: clamp(110px, 34vw, 170px); object-fit: cover; border-radius: 11px; }
 .nutrition-catalog .meal-catalog-card { gap: 4px 8px; position: relative; }
 .nutrition-catalog .meal-catalog-card h2 { min-height: 0; margin: 0; padding-inline-end: 26px; }
@@ -448,9 +406,7 @@ body:has(.fp-mobile-tabs) main.container.page {
 .program-library .library-card:not([hidden]) { display: flex; flex-direction: column; gap: 4px; }
 :root body .program-library .library-card > :is(.program-category-row, .library-card-body) { min-width: 0; padding: 0 2px; }
 .program-library .library-card h2 { margin: 2px 0 0; }
-.program-library .program-type-icon { display: none; }
 .program-library .library-card h2 { font-size: 16px; }
-.program-library .library-card-actions { border-top: 0; }
 .fp-intake-date {
     display: flex; align-items: center; gap: 5px; min-width: 0;
     padding: 4px; border-radius: 12px; background: var(--fp-surface);
@@ -639,26 +595,6 @@ body:has(.fp-mobile-tabs) main.page .form-control {
     overflow-wrap: anywhere;
 }
 #personalization-result .personalization-macros strong { font-size: .94rem; }
-
-.fp-profile-metrics { display: block; margin: 0 0 11px; }
-:root body .profile-overview .profile-header {
-    position: relative;
-    padding: 0 46px 0 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-}
-.profile-overview :is(.profile-progress, .profile-actions, .profile-section-heading) { display: none; }
-.fp-profile-edit-icon { display: grid; place-items: center; position: absolute; right: 0; top: 5px; width: 42px; height: 42px; border-radius: 12px; background: var(--fp-surface); color: var(--fp-accent-hover); }
-.fp-profile-edit-icon .ui-icon, .fp-settings .ui-icon { width: 17px; height: 17px; }
-.fp-profile-metrics { padding: 0; border: 0; background: transparent; box-shadow: none; }
-.fp-profile-metrics h2 { display: none; }
-.fp-profile-metrics dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.fp-profile-metrics dt .ui-icon { display: block; width: 17px; height: 17px; margin-bottom: 4px; color: var(--fp-accent-hover); }
-.fp-settings { display: grid; margin-bottom: 12px; border: 1px solid var(--fp-border); border-radius: 14px; background: var(--fp-surface); }
-.fp-settings :is(a, button) { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 43px; padding: 5px 10px; text-decoration: none; border: 0; color: var(--fp-text); background: transparent; text-align: start; }
-.fp-settings :is(a, button) + :is(a, button) { border-top: 1px solid var(--fp-border); }
-.fp-settings .ui-icon { color: var(--fp-accent-hover); }
 .fp-progress-page .module-heading { margin-bottom: 10px; align-items: center; }
 .fp-progress-page .module-heading .eyebrow { display: none; }
 .fp-progress-page .progress-stats { gap: 8px; }
@@ -690,26 +626,6 @@ body:has(.fp-mobile-tabs) main.page .form-control {
     object-fit: cover; border-radius: 16px 16px 0 0; background: var(--fp-field);
 }
 .nutrition-catalog .meal-catalog-card :is(h2, .meal-catalog-description) { padding-inline-end: 0; }
-.program-library .fp-goal-shortcuts, .nutrition-catalog .fp-goal-shortcuts { border: 0; gap: 7px; padding: 0; background: transparent; }
-:root body :is(.program-library, .nutrition-catalog) .fp-goal-shortcuts a {
-    --fp-category-image: url("../images/pwa/fitness-hero.jpg");
-    justify-items: start; min-height: 54px; padding-inline: 7px 38%;
-    border-color: var(--fp-border);
-    background: linear-gradient(90deg, var(--fp-surface) 42%, #171b22a6 68%, #171b2226), var(--fp-category-image) right 35% / 78% auto no-repeat;
-    color: var(--fp-text);
-    text-align: start;
-}
-:root body .program-library .fp-goal-shortcuts a:first-child { --fp-category-image: url("../images/exercises/chair-squat-start.webp"); }
-:root body .nutrition-catalog .fp-goal-shortcuts a:first-child { --fp-category-image: url("../images/meals/coversDiets/fat-loss.jpg"); }
-:root body .nutrition-catalog .fp-goal-shortcuts a:last-child { --fp-category-image: url("../images/meals/coversDiets/muscle.jpg"); }
-:root body :is(.program-library, .nutrition-catalog) .fp-goal-shortcuts a.is-selected {
-    border-color: var(--fp-accent); color: var(--fp-accent-hover);
-}
-.profile-overview :is(.profile-identity, .profile-progress, .profile-actions) { gap: 8px; padding-block: 9px; }
-.profile-overview .profile-avatar { width: 52px; height: 52px; flex: 0 0 52px; }
-.profile-overview .profile-intro { min-width: 0; overflow-wrap: anywhere; }
-.profile-overview .profile-tools { gap: 8px; }
-.profile-overview .profile-tool { min-height: 48px; padding: 8px; border-radius: 12px; }
 
 .fitpulse-footer nav { padding-inline: var(--fp-app-gutter); }
 

@@ -37,6 +37,17 @@ public class User {
     @NotNull
     private UserRole role;
 
+    // Registration time, for the admin notifications. NULL for accounts created before V43.
+    @Column(name = "created_at")
+    private java.time.LocalDateTime createdAt;
+
+    @PrePersist
+    void registered() {
+        if (createdAt == null) createdAt = java.time.LocalDateTime.now();
+    }
+
+    public java.time.LocalDateTime getCreatedAt() { return createdAt; }
+
     @Column(length = 32)
     private String acceptedTermsVersion;
     private Instant termsAcceptedAt;

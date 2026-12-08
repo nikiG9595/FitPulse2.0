@@ -15,3 +15,9 @@
 .support-image { display:block; max-width:100%; max-height:600px; object-fit:contain; margin:1rem 0; border-radius:12px; }
 .home-support-footer { background:#11151b; border-top:1px solid #343b46; padding:1.5rem 0; }
 .home-support-footer a { color:#ff9348; }
+
+/* Error pages (403, 404, 5xx and the general one): the sign-in card with a large status code. */
+.error-card { text-align:center; }
+.error-card .error-code { font-size:clamp(3.5rem, 14vw, 5.5rem); font-weight:800; line-height:1; color:#ff763f; margin:0 0 .75rem; letter-spacing:-.03em; }
+.error-card h1 { font-size:clamp(1.4rem, 5vw, 1.9rem); }
+.error-page .nav-actions { display:flex; gap:.5rem; align-items:center; margin-left:auto; }

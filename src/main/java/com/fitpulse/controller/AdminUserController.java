@@ -22,8 +22,14 @@ public class AdminUserController {
         this.userService = userService;
     }
 
+    // Opening the section clears its part of the admin red dot (absent in web-layer slice tests).
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<com.fitpulse.service.AdminNotifications> notifications;
+
     @GetMapping
     public String all(Model model) {
+        var seen = notifications.getIfAvailable();
+        if (seen != null) seen.markSeen(com.fitpulse.model.entity.AdminSectionSeen.Section.USERS);
         model.addAttribute("users", userService.getAllUsers());
         model.addAttribute("roles", UserRole.values());
         return "admin/users";

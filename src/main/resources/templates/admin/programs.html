@@ -10,8 +10,4 @@
 <div class="fit-card table-responsive" th:if="${!userPrograms.empty}"><table class="table"><thead><tr><th>[[#{ui.program}]]</th><th>[[#{ui.user}]]</th><th>[[#{ui.source}]]</th><th>[[#{ui.state}]]</th></tr></thead><tbody>
 <tr th:each="p:${userPrograms.content}"><td th:text="${p.displayName}"></td><td th:text="${p.user.username}"></td><td th:text="${p.sourceTemplate!=null?p.sourceTemplate.displayName:(view=='saved'?#messages.msg('ui.template.deleted.from.catalog'):view=='personal'?#messages.msg('ui.personally.created'):#messages.msg('ui.unknown'))}"></td><td th:text="${p.active?#messages.msg('ui.active'):#messages.msg('ui.inactive.saved')}"></td></tr>
 </tbody></table></div>
-<nav class="d-flex flex-wrap gap-3 mt-3" th:aria-label="#{ui.user.program.pages}">
-<a class="link-pulse" th:if="${userPrograms.hasPrevious()}" th:href="@{/admin/programs(view=${view},page=${userPrograms.number-1})}">[[#{ui.previous}]]</a>
-<span th:if="${userPrograms.totalPages>0}" th:text="#{ui.page}+${userPrograms.number+1}+#{ui.of}+${userPrograms.totalPages}"></span>
-<a class="link-pulse" th:if="${userPrograms.hasNext()}" th:href="@{/admin/programs(view=${view},page=${userPrograms.number+1})}">[[#{ui.next}]]</a>
-</nav></section></main><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>
+<nav th:replace="~{fragments/pager :: pager(${userPrograms}, #{ui.user.program.pages})}"></nav></section></main><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

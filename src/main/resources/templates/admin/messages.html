@@ -23,9 +23,5 @@
         <p class="support-wrap" th:text="${m.replyEmail}"></p><p class="small" th:text="${#temporals.format(m.createdAt,'dd.MM.yyyy HH:mm')}"></p>
         <span th:if="${m.attachmentKey!=null}">[[#{ui.image.attached}]]</span>
     </article>
-    <nav th:aria-label="#{ui.message.pages}" class="d-flex flex-wrap gap-3">
-        <a class="link-pulse" th:if="${messages.hasPrevious()}" th:href="@{/admin/messages(page=${messages.number-1},category=${category},status=${status})}">[[#{ui.previous}]]</a>
-        <span th:if="${messages.totalPages>0}" th:text="#{ui.page}+${messages.number+1}+#{ui.of}+${messages.totalPages}"></span>
-        <a class="link-pulse" th:if="${messages.hasNext()}" th:href="@{/admin/messages(page=${messages.number+1},category=${category},status=${status})}">[[#{ui.next}]]</a>
-    </nav>
+    <nav th:replace="~{fragments/pager :: pager(${messages}, #{ui.message.pages})}"></nav>
 </main><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

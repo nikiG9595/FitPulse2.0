@@ -261,6 +261,24 @@
         }
     }
 
+    // iPhone: the keyboard does not shrink the layout viewport, only the visual one.
+    // The sheet follows the visible area so the field never slides up out of view.
+    const viewport = window.visualViewport;
+    function fitViewport() {
+        if (!viewport) return;
+        const bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+        dialog.style.setProperty('--fp-vv-height', `${Math.round(viewport.height)}px`);
+        dialog.style.setProperty('--fp-vv-bottom', `${Math.round(bottom)}px`);
+    }
+    function watchViewport(on) {
+        if (!viewport) return;
+        const method = on ? 'addEventListener' : 'removeEventListener';
+        viewport[method]('resize', fitViewport);
+        viewport[method]('scroll', fitViewport);
+        if (on) fitViewport();
+    }
+    dialog.addEventListener('close', () => watchViewport(false));
+
     document.addEventListener('click', event => {
         const opener = event.target.closest('[data-offplan-open]');
         if (!opener) return;
@@ -273,7 +291,8 @@
         step('search');
         if (typeof dialog.showModal === 'function') dialog.showModal();
         else dialog.setAttribute('open', '');
-        query.focus();
+        watchViewport(true);
+        query.focus({ preventScroll: true });
         loadRecent();
     });
     query.addEventListener('input', () => {

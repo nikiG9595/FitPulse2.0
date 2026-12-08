@@ -38,9 +38,15 @@ public class AdminSupportController {
         return SupportStatus.values();
     }
 
+    // Opening the section clears its part of the admin red dot (absent in web-layer slice tests).
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<com.fitpulse.service.AdminNotifications> notifications;
+
     @GetMapping
     public String list(@RequestParam(required = false) SupportCategory category, @RequestParam(required = false) SupportStatus status,
                        @RequestParam(defaultValue = "0") int page, Model model) {
+        var seen = notifications.getIfAvailable();
+        if (seen != null) seen.markSeen(com.fitpulse.model.entity.AdminSectionSeen.Section.MESSAGES);
         model.addAttribute("messages", support.list(category, status, page));
         model.addAttribute("category", category);
         model.addAttribute("status", status);
