@@ -579,7 +579,7 @@ class UiSimplificationIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(alphabetical).containsPattern("(?s)Alpha Gym.*Zeta Gym")
                 .contains("href=\"/gyms/fitness-flex-ruse\"")
-                .contains("src=\"/images/gyms/fitness-flex-ruse-01.webp\"", "class=\"gym-wordmark\"")
+                .contains("src=\"/images/gyms/fitness-flex-ruse-01.webp\"", "class=\"gym-placeholder\"", "<span class=\"gym-placeholder-mark\">AG</span>")
                 .doesNotContain("query_place_id=", "fitness-flex-ruse-02.webp");
         var details = mvc.perform(get("/gyms/fitness-flex-ruse"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
@@ -945,14 +945,16 @@ class UiSimplificationIntegrationTest {
                         "Безплатна бета версия", "Какво получаваш", "Как работи", "Фитнеси в Русе", "href=\"/gyms?city=ruse\"",
                         "Безплатно ли е?", "Трябва ли ми фитнес?", "За начинаещи ли е?", "Инсталирай на телефона", "iPhone", "Android",
                         "/images/landing/screen-today.webp", "/images/landing/screen-training.webp", "/images/landing/screen-nutrition.webp")
+                .contains("/images/gyms/adeo-performance-ruse-03.webp", "alt=\"Adeo Performance\"").doesNotContain("screen-today-en.webp", "atlet-fitness-ruse-01")
                 .containsOnlyOnce("data-install-fitpulse").containsOnlyOnce("data-language-toggle")
                 .contains("href=\"/register?returnTo=/profile\" data-fixed-return>Започни безплатно</a>");
-        for (String image : List.of("screen-today", "screen-training", "screen-nutrition"))
+        for (String image : List.of("screen-today", "screen-today-en", "screen-training", "screen-nutrition"))
             mvc.perform(get("/images/landing/" + image + ".webp")).andExpect(status().isOk());
         String en = mvc.perform(get("/").cookie(new jakarta.servlet.http.Cookie("fitpulse-language", "en"))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(en).contains("Workouts and nutrition tailored to you", "Start for free", "Free beta version", "What you get", "How it works",
                 "Gyms in Ruse", "Is it free?", "Do I need a gym?", "Is it for beginners?", "Install on your phone", ">Sign in<")
                 .doesNotContain("Започни безплатно", "Фитнеси в Русе", "??landing");
+        assertThat(en).contains("/images/landing/screen-today-en.webp", "/images/gyms/adeo-performance-ruse-03.webp").doesNotContain("screen-today.webp");
     }
 }

@@ -18,7 +18,7 @@
 | Фитнес клуб „Сила“ – Възраждане (Fitness Club Strength-S) | ул. „Алеи Възраждане“ 32 | Делници 08:00–21:00, уикенд 09:00–21:00 според клуба и партньорите | Има публикуван ценоразпис като изображение. Актуалността не е потвърдена | [Официален сайт](https://fitnesklubsila.com/), [Ценоразпис](https://fitnesklubsila.com/bg/tseni-i-uslugi), [CoolFit](https://coolfit.bg/locations/fitnes-klub-sila-vazrazhdane/) |
 | Фитнес клуб „Сила“ – Борисова | ул. „Борисова“ 72 | Клубът публикува общ график за двете локации, делници 08:00–21:00, уикенд 09:00–21:00. Графикът за този обект отделно не е потвърден | Има публикуван ценоразпис като изображение. Актуалността не е потвърдена | [Официален сайт](https://fitnesklubsila.com/), [Ценоразпис](https://fitnesklubsila.com/bg/tseni-i-uslugi), [Партньори на CoolFit](https://payments.coolfit.bg/Partners) |
 | Cosmo Gym | ул. „Добри Немиров“ 1–3 според CoolFit | Делници 07:00–22:00, уикенд 08:00–22:00 | 7 € посещение до 1 час, 45 € за 1 месец | [Официален ценоразпис и работно време](https://cosmopolitanhotelbg.com/fitness-centre/), [CoolFit](https://coolfit.bg/locations/cosmo-gym/) |
-| Sport & Beauty Club RHEA | Бизнес парк Русе, сграда B, партер. Паркът посочва бул. „Липник“ 123, а картографският запис за клуба показва друг номер | Всеки ден 06:30–23:00 | Липсва потвърден ценоразпис | [Обектът в Бизнес парк Русе](https://bpr.bg/site/naemateli/sport-beauty-club-rhea/), [Адрес на парка](https://bpr.bg/site/kontakti/), [Профил с карта](https://www.kude.bg/obekti/sport-beauty-club-rhea/) |
+| Adeo Performance (бивш Sport & Beauty Club RHEA) | Бизнес парк Русе, сграда B, партер. Паркът посочва бул. „Липник“ 123, а картографският запис за клуба показва друг номер | Всеки ден 06:30–23:00 | Липсва потвърден ценоразпис | [Обектът в Бизнес парк Русе](https://bpr.bg/site/naemateli/sport-beauty-club-rhea/), [Адрес на парка](https://bpr.bg/site/kontakti/), [Профил с карта](https://www.kude.bg/obekti/sport-beauty-club-rhea/) |
 | Фитнес зала „Титан“ | ул. „Добри Немиров“ 11 | Понеделник–събота 07:00–20:30, неделя 10:00–17:00 | Липсва потвърден ценоразпис | [CoolFit](https://coolfit.bg/locations/fitnes-zala-titan-ruse/) |
 | Фитнес „Атлет“ | ул. „Николаевска“ 80 | CoolFit посочва делници 07:30–21:00, уикенд 08:30–19:00. Картографският запис показва различни часове | Липсва потвърден ценоразпис | [CoolFit](https://coolfit.bg/locations/fitnes-atlet/), [Профил с карта](https://kude.bg/obekti/atlet-fitness/) |
 | Фитнес клуб „Олимпия“ | ул. „Илинден“ 11 | Делници 08:00–21:00, уикенд 09:00–20:00 | Липсва потвърден ценоразпис | [MultiSport](https://locations.mymultisport.bg/location/fitnes-klub-olimpia-ruse) |
@@ -49,4 +49,36 @@
 | Move Gym | [Източник](https://gymbro.bg/project/move-gym/) | [01](https://gymbro.bg/wp-content/uploads/gymbro/2026/07/move-gym2.jpg.jpg), [02](https://gymbro.bg/wp-content/uploads/gymbro/2026/07/move-gym1.jpg.jpg) |
 | ONYX Sport Center | [Източник](https://locations.mymultisport.bg/location/onyx-sport-center) | [01](https://prod0mobileapp.blob.core.windows.net/facilities/facilities/bg/3773/images/3_3773_2_FacilityPhoto.jpg), [02](https://prod0mobileapp.blob.core.windows.net/facilities/facilities/bg/3773/images/3_3773_3_0_FacilityPhoto.jpg), [03](https://prod0mobileapp.blob.core.windows.net/facilities/facilities/bg/3773/images/3_3773_3_1_FacilityPhoto.jpg) |
 
-Текстовите лога остават за Max Gym, „Олимпия“ и Sport & Beauty Club RHEA. За Max Gym наличните кадри са от непотвърдени каталози. Партньорската страница на „Олимпия“ показва общо изображение, а едноименният проект на GYMBRO е в Лясковец. Сайтът на RHEA и профилът в Бизнес парк Русе предоставят лого, а снимката на парка показва комплекса. [Max Gym в каталога](https://www.oink.bg/biz/fitnes_zala3), [„Олимпия“ в MultiSport](https://locations.mymultisport.bg/location/fitnes-klub-olimpia-ruse), [Проектът в Лясковец](https://gymbro.bg/en/project/sporten-czentar-olimpiya/), [RHEA в Бизнес парк Русе](https://bpr.bg/site/naemateli/sport-beauty-club-rhea/)
+От 08.12.2026 Max Gym и „Олимпия“ имат снимки, предоставени от залите (виж по-долу), и текстовите лога вече не се показват. Преди това: За Max Gym наличните кадри са от непотвърдени каталози. Партньорската страница на „Олимпия“ показва общо изображение, а едноименният проект на GYMBRO е в Лясковец. Сайтът на бившия RHEA и профилът в Бизнес парк Русе предоставят лого, а снимката на парка показва комплекса. [Max Gym в каталога](https://www.oink.bg/biz/fitnes_zala3), [„Олимпия“ в MultiSport](https://locations.mymultisport.bg/location/fitnes-klub-olimpia-ruse), [Проектът в Лясковец](https://gymbro.bg/en/project/sporten-czentar-olimpiya/), [RHEA в Бизнес парк Русе](https://bpr.bg/site/naemateli/sport-beauty-club-rhea/)
+
+## Преименуване: RHEA → Adeo Performance (08.12.2026)
+
+Залата в Бизнес парк Русе (бивш Sport & Beauty Club RHEA) вече се казва **Adeo Performance**. Миграция `V44__adeo_performance_gym.sql` сменя името и адреса на страницата: `/gyms/rhea-sport-beauty-ruse` → `/gyms/adeo-performance-ruse`. Старият адрес пренасочва постоянно (301) към новия чрез таблицата `gym_slug_redirects`. Старата снимка (`rea-fitness-ruse-01*.jpg`, с марката RHEA) е премахната. Новите снимки `adeo-performance-ruse-01.webp` (основна) и `-02.webp` са предоставени от залата и се използват с разрешение; миграция `V46__adeo_performance_photos.sql` ги свързва със залата, а източникът е в `static/images/gyms/ATTRIBUTIONS.md`. В каталога тя остава отделен запис от Adeo Sport & Spa в хотел Adeo (пл. „Хан Кубрат“ 5).
+
+Източниците от таблицата по-горе (bpr.bg, kude.bg) все още са под старото име и не са проверени за новото.
+
+## Нови корици и XS Gym (08.12.2026)
+
+Миграцията `V47__gym_covers_and_xs_gym.sql` прави следното:
+
+- **Adeo Performance:** новата снимка `adeo-performance-ruse-03.webp` става корица. Двете по-ранни остават в галерията.
+- **Max Gym и „Олимпия“:** получават корици `max-gym-ruse-01.webp` и `fitness-olimpia-ruse-01.webp`. Снимките са предоставени от залите и се използват с разрешение.
+- **XS Gym** е добавен като нова зала. Неговата корица `xs-gym-ruse-01.webp` е от страницата му в MultiSport и се използва с разрешение.
+
+Данни за XS Gym:
+
+| Поле | Стойност |
+| --- | --- |
+| Адрес | ул. „Николаевска“ 12, Център |
+| Телефон | +359 886 708 507 |
+| Работно време | всеки ден 06:30–23:00 |
+| Описание | „Фитнес в центъра на Русе.“ |
+| Сайт и услуги | празни |
+
+**Координати на XS Gym:** 43.843000, 25.947800. Те са **приблизителни**:
+
+- OpenStreetMap (Nominatim) има ул. „Николаевска“, но не и номер 12.
+- Точката е на северния участък на улицата, в Стария център (OSM way 372183632), около 50 m от началото ѝ. Там са ниските номера, защото „Атлет“ е на № 80, по-на юг.
+- Трябва да се проверят на място или в Google Maps и при нужда да се поправят от администрацията.
+
+Източниците са в `static/images/gyms/ATTRIBUTIONS.md`. Всички 17 зали в каталога вече имат корица. Ако някоя загуби снимките си, страницата показва заместител на FitPulse (`fragments/gym-placeholder.html`).

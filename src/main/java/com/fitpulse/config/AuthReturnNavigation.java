@@ -216,6 +216,9 @@ public class AuthReturnNavigation implements AuthenticationSuccessHandler {
             };
             request.getSession().setAttribute("FITPULSE_LOGIN_TOAST",greeting);
         }
+        // Last sign-in, for /admin/users.
+        entities.createQuery("update User u set u.lastLoginAt = :now where u.username = :username")
+                .setParameter("now", java.time.LocalDateTime.now()).setParameter("username", authentication.getName()).executeUpdate();
         cache.removeRequest(request, response);
         request.getSession().removeAttribute(KEY);
         request.getSession().removeAttribute("SPRING_SECURITY_LAST_EXCEPTION");

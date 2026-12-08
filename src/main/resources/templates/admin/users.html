@@ -1,1 +1,149 @@
-<!doctype html><html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/head :: head(#{ui.users})}"></head><body class="page-bg"><div th:replace="~{fragments/nav :: nav}"></div><main class="container page"><div class="page-title"><h1>[[#{ui.manage.users}]]</h1><p>[[#{ui.view.registered.users.and.their.roles}]]</p></div><div th:if="${success}" class="alert alert-success" th:text="${@uiText.label(success)}"></div><div th:if="${error}" class="alert alert-danger" th:text="${@uiText.label(error)}"></div><div class="fit-card table-responsive"><table class="table"><thead><tr><th>[[#{ui.username}]]</th><th>[[#{ui.email}]]</th><th>[[#{ui.current.role}]]</th><th>[[#{ui.change.role}]]</th></tr></thead><tbody><tr th:each="user:${users}"><td th:text="${user.username}"></td><td th:text="${user.email}"></td><td th:text="${@uiText.label(user.role.displayName)}"></td><td><form class="d-flex gap-2" th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post"><select class="form-select" name="role"><option th:each="role:${roles}" th:value="${role}" th:text="${@uiText.label(role.displayName)}" th:selected="${role==user.role}"></option></select><button class="btn btn-pulse">[[#{ui.update}]]</button></form><form class="mt-2" method="post" th:action="@{/admin/users/{id}/hide-profile(id=${user.id})}"><button class="btn btn-sm btn-outline-danger">[[#{ui.hide.public.profile}]]</button></form></td></tr></tbody></table></div></main><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>
+<!doctype html>
+<html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(#{ui.users})}"></head>
+<body class="page-bg">
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main class="container page admin-users">
+    <div class="page-title">
+        <h1>[[#{ui.manage.users}]]</h1>
+        <p>[[#{admin.users.intro}]]</p>
+    </div>
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${@uiText.label(success)}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${@uiText.label(error)}"></div>
+
+    <form class="filter-bar admin-users-filters" method="get" th:action="@{/admin/users}" role="search">
+        <label class="visually-hidden" for="user-query">[[#{admin.users.search.label}]]</label>
+        <input id="user-query" class="form-control" type="search" name="q" maxlength="100" th:value="${q}"
+               th:placeholder="#{admin.users.search.placeholder}" autocomplete="off">
+        <label class="visually-hidden" for="user-status">[[#{admin.users.status}]]</label>
+        <select id="user-status" class="form-select" name="status">
+            <option value="all" th:selected="${status == 'all'}">[[#{admin.users.status.all}]]</option>
+            <option value="active" th:selected="${status == 'active'}">[[#{admin.users.status.active.plural}]]</option>
+            <option value="blocked" th:selected="${status == 'blocked'}">[[#{admin.users.status.blocked.plural}]] ([[${blockedCount}]])</option>
+        </select>
+        <button class="btn btn-pulse">[[#{ui.search}]]</button>
+        <a class="link-pulse" th:href="@{/admin/users}">[[#{ui.clear}]]</a>
+    </form>
+    <p class="mt-3 admin-users-count" th:text="#{admin.users.found(${users.totalElements})}"></p>
+
+    <p class="fit-card admin-users-empty" th:if="${users.empty}">[[#{admin.users.none}]]</p>
+
+    <div class="fit-card admin-users-table-wrap" th:unless="${users.empty}">
+        <table class="table admin-users-table">
+            <thead>
+            <tr>
+                <th scope="col">[[#{ui.username}]]</th>
+                <th scope="col">[[#{ui.email}]]</th>
+                <th scope="col">[[#{admin.users.registered}]]</th>
+                <th scope="col">[[#{admin.users.last.login}]]</th>
+                <th scope="col">[[#{admin.users.status}]]</th>
+                <th scope="col">[[#{ui.current.role}]]</th>
+                <th scope="col">[[#{admin.users.actions}]]</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user:${users.content}" th:with="self=${user.username == #authentication.name}"
+                th:classappend="${user.blocked} ? 'is-blocked'">
+                <td class="admin-user-name" th:attr="data-label=#{ui.username}">
+                    <strong th:text="${user.username}"></strong>
+                    <span class="badge text-bg-secondary ms-1" th:if="${self}">[[#{admin.users.you}]]</span>
+                    <small class="d-block text-muted" th:if="${!#strings.isEmpty(user.displayName)}" th:text="${user.displayName}"></small>
+                </td>
+                <td class="admin-user-email" th:attr="data-label=#{ui.email}"><span th:text="${user.email}"></span></td>
+                <td th:attr="data-label=#{admin.users.registered}">
+                    <time th:if="${user.createdAt != null}" th:attr="datetime=${user.createdAt}" th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy')}"></time>
+                    <span class="text-muted" th:if="${user.createdAt == null}">[[#{admin.users.no.data}]]</span>
+                </td>
+                <td th:attr="data-label=#{admin.users.last.login}">
+                    <time th:if="${user.lastLoginAt != null}" th:attr="datetime=${user.lastLoginAt}" th:text="${#temporals.format(user.lastLoginAt, 'dd.MM.yyyy HH:mm')}"></time>
+                    <span class="text-muted" th:if="${user.lastLoginAt == null}">[[#{admin.users.no.data}]]</span>
+                </td>
+                <td th:attr="data-label=#{admin.users.status}">
+                    <span th:unless="${user.blocked}" class="admin-user-status is-active">[[#{admin.users.status.active}]]</span>
+                    <th:block th:if="${user.blocked}">
+                        <span class="admin-user-status is-blocked">[[#{admin.users.status.blocked}]]</span>
+                        <small class="d-block text-muted" th:if="${user.blockedAt != null}" th:text="${#temporals.format(user.blockedAt, 'dd.MM.yyyy HH:mm')}"></small>
+                        <small class="d-block admin-user-reason"><span class="visually-hidden">[[#{admin.users.reason}]]: </span><span th:text="${user.blockedReason}"></span></small>
+                    </th:block>
+                </td>
+                <td th:attr="data-label=#{ui.current.role}">
+                    <form class="admin-user-role" th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post">
+                        <label class="visually-hidden" th:for="'role-' + ${user.id}">[[#{ui.change.role}]]</label>
+                        <select class="form-select form-select-sm" name="role" th:id="'role-' + ${user.id}">
+                            <option th:each="role:${roles}" th:value="${role}" th:text="${@uiText.label(role.displayName)}" th:selected="${role==user.role}"></option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-light">[[#{ui.update}]]</button>
+                    </form>
+                </td>
+                <td class="admin-user-actions" th:attr="data-label=#{admin.users.actions}">
+                    <form th:if="${user.publicProfile}" method="post" th:action="@{/admin/users/{id}/hide-profile(id=${user.id})}">
+                        <button class="btn btn-sm btn-outline-secondary">[[#{ui.hide.public.profile}]]</button>
+                    </form>
+                    <small class="text-muted d-block" th:unless="${user.publicProfile}">[[#{admin.users.profile.private}]]</small>
+                    <small class="text-muted d-block" th:if="${self}">[[#{admin.users.self.protected}]]</small>
+                    <th:block th:unless="${self}">
+                        <form th:if="${user.blocked}" method="post" th:action="@{/admin/users/{id}/unblock(id=${user.id})}">
+                            <button class="btn btn-sm btn-pulse">[[#{admin.users.unblock}]]</button>
+                        </form>
+                        <details class="admin-user-action" th:unless="${user.blocked}">
+                            <summary class="btn btn-sm btn-outline-warning">[[#{admin.users.block}]]</summary>
+                            <form method="post" th:action="@{/admin/users/{id}/block(id=${user.id})}">
+                                <label class="form-label" th:for="'reason-' + ${user.id}">[[#{admin.users.block.reason}]]</label>
+                                <textarea class="form-control form-control-sm" name="reason" rows="2" required
+                                          th:maxlength="${reasonLimit}" th:id="'reason-' + ${user.id}"></textarea>
+                                <small class="text-muted d-block mt-1">[[#{admin.users.block.hint}]]</small>
+                                <button class="btn btn-sm btn-warning mt-2">[[#{admin.users.block.confirm}]]</button>
+                            </form>
+                        </details>
+                        <details class="admin-user-action">
+                            <summary class="btn btn-sm btn-outline-danger">[[#{admin.users.delete}]]</summary>
+                            <form method="post" th:action="@{/admin/users/{id}/delete(id=${user.id})}">
+                                <p class="admin-user-warning">[[#{admin.users.delete.warning}]]</p>
+                                <label class="form-label" th:for="'confirm-' + ${user.id}" th:utext="#{admin.users.delete.type(${#strings.escapeXml(user.username)})}"></label>
+                                <input class="form-control form-control-sm" name="confirmUsername" required autocomplete="off"
+                                       autocapitalize="none" spellcheck="false" th:id="'confirm-' + ${user.id}">
+                                <button class="btn btn-sm btn-danger mt-2">[[#{admin.users.delete.confirm}]]</button>
+                            </form>
+                        </details>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:replace="~{fragments/pager :: pager(${users}, #{admin.users.pages})}"></nav>
+
+    <section class="admin-audit mt-4" aria-labelledby="audit-title">
+        <h2 id="audit-title" class="h4">[[#{admin.audit.title}]]</h2>
+        <p class="text-muted">[[#{admin.audit.intro}]]</p>
+        <p class="fit-card" th:if="${#lists.isEmpty(auditLog)}">[[#{admin.audit.empty}]]</p>
+        <div class="fit-card admin-users-table-wrap" th:unless="${#lists.isEmpty(auditLog)}">
+            <table class="table admin-users-table admin-audit-table">
+                <thead>
+                <tr>
+                    <th scope="col">[[#{admin.audit.when}]]</th>
+                    <th scope="col">[[#{admin.audit.action}]]</th>
+                    <th scope="col">[[#{admin.audit.admin}]]</th>
+                    <th scope="col">[[#{admin.audit.user}]]</th>
+                    <th scope="col">[[#{admin.users.reason}]]</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry:${auditLog}">
+                    <td th:attr="data-label=#{admin.audit.when}"><time th:attr="datetime=${entry.createdAt}" th:text="${#temporals.format(entry.createdAt, 'dd.MM.yyyy HH:mm')}"></time></td>
+                    <td th:attr="data-label=#{admin.audit.action}"><span class="admin-audit-action" th:classappend="'is-' + ${#strings.toLowerCase(entry.action)}" th:text="#{${'admin.audit.action.' + #strings.toLowerCase(entry.action)}}"></span></td>
+                    <td th:attr="data-label=#{admin.audit.admin}" th:text="${entry.actorUsername}"></td>
+                    <td th:attr="data-label=#{admin.audit.user}" th:text="${entry.targetUsername}"></td>
+                    <td th:attr="data-label=#{admin.users.reason}">
+                        <span th:if="${!#strings.isEmpty(entry.reason)}" th:text="${entry.reason}"></span>
+                        <span class="text-muted" th:if="${#strings.isEmpty(entry.reason)}">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/footer :: footer(false)}"></div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<!--/* Shown instead of a gym photo until one is added: FitPulse colours, the pulse line and the gym's initials.
+       gym: the Gym. Decorative: the gym's name is always written next to it. */-->
+<span class="gym-placeholder" th:fragment="placeholder(gym)" aria-hidden="true" xmlns:th="http://www.thymeleaf.org">
+    <svg class="gym-placeholder-pulse" viewBox="0 0 320 64" preserveAspectRatio="none" focusable="false">
+        <polyline points="0,34 34,34 44,34 54,16 66,52 78,8 90,58 102,34 218,34 228,22 238,46 248,34 320,34"/>
+    </svg>
+    <span class="gym-placeholder-mark" th:text="${gym.monogram}"></span>
+    <span class="gym-placeholder-caption">[[#{gym.photo.coming}]]</span>
+</span>

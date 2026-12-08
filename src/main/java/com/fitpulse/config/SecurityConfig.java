@@ -12,7 +12,12 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 @Configuration
 public class SecurityConfig {
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthReturnNavigation navigation, org.springframework.beans.factory.ObjectProvider<GoogleLogin> googleProvider) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthReturnNavigation navigation, org.springframework.beans.factory.ObjectProvider<GoogleLogin> googleProvider, org.springframework.beans.factory.ObjectProvider<com.fitpulse.service.AccountLockouts> lockoutsProvider) throws Exception {
+        // Blocked and deleted users lose their sessions at once (absent in web-layer slice tests).
+        var lockouts = lockoutsProvider.getIfAvailable();
+        if (lockouts != null) {
+            http.addFilterAfter(new RevokedSessionFilter(lockouts), org.springframework.security.web.context.SecurityContextHolderFilter.class);
+        }
         GoogleLogin google = googleProvider.getIfAvailable();
         if (google != null && google.isEnabled()) {
             http.oauth2Login(login -> login.clientRegistrationRepository(google.clients()).loginPage("/login")
@@ -54,7 +59,12 @@ public class SecurityConfig {
                         .requestMatchers("/progress/**").hasAnyRole("MEMBER", "ADMIN")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .formLogin(login -> login.loginPage("/login").successHandler(navigation).failureHandler((request, response, exception) -> navigation.loginFailure(request, response)).permitAll())
+                .formLogin(login -> login.loginPage("/login").successHandler(navigation).failureHandler((request, response, exception) -> {
+                    // A blocked account (right password) gets its own message with the support address.
+                    if (exception instanceof org.springframework.security.authentication.LockedException)
+                        response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/login?blocked"));
+                    else navigation.loginFailure(request, response);
+                }).permitAll())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, exception) -> navigation.beginAuthentication(request, response))
                         .accessDeniedHandler((request, response, exception) -> {
                             var authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();

@@ -82,6 +82,22 @@ class OffPlanIntegrationTest {
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
 
+    @Test void recentShowsUpToSixDifferentFoodsFromTheLastThirtyDays() throws Exception {
+        // 31 days ago: too old for "Скорошни".
+        entries.saveAndFlush(new OffPlanEntry(alice, today.minusDays(30), java.time.LocalTime.NOON, "Стара баница", 200, 300,
+                10, 30, 15, "manual", "manual", java.time.LocalDateTime.now().minusDays(30)));
+        add(alice, "Мусака", "350", "153");
+        for (String food : java.util.List.of("Вафла", "Банан", "Кисело мляко", "Ябълка", "Шоколад", "Боза")) add(alice, food, "100", "100");
+        add(alice, "мусака ", "200", "153"); // the same food again, other amount and case: shown once, latest amount
+
+        JsonNode recent = json("/meal-plans/off-plan/recent", alice);
+        var names = new java.util.ArrayList<String>();
+        recent.forEach(food -> names.add(food.get("name").asText().strip()));
+        assertThat(names).hasSize(6).doesNotHaveDuplicates().doesNotContain("Стара баница", "Вафла");
+        assertThat(names.getFirst()).isEqualToIgnoringCase("мусака");
+        assertThat(recent.get(0).get("grams").asDouble()).isEqualTo(200.0);
+    }
+
     @Test void aUserNeitherSeesNorDeletesNorRepeatsAnotherUsersEntries() throws Exception {
         long aliceEntry = add(alice, "Мусака на Алиса", "350", "153");
 

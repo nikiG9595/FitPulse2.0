@@ -7,13 +7,13 @@
 <p class="mt-3" th:text="${gyms.totalElements}+#{ui.gyms.found}"></p>
 <div class="row g-3 mt-2">
     <div class="col-md-6 col-xl-4" th:each="g:${gyms.content}">
-        <a class="fit-card gym-catalog-card h-100" th:with="cover=${gymCovers[g.id]}"
-           th:classappend="${cover != null ? 'gym-catalog-card-with-photo' : ''}" th:href="@{/gyms/{slug}(slug=${g.slug})}">
+        <a class="fit-card gym-catalog-card gym-catalog-card-with-photo h-100" th:with="cover=${gymCovers[g.id]}"
+           th:href="@{/gyms/{slug}(slug=${g.slug})}">
             <span class="gym-catalog-media" aria-hidden="true">
                 <img th:if="${cover != null}" class="gym-catalog-photo" th:src="${@browserMedia.local(cover.imageUrl)} ? @{${cover.imageUrl}} : null" th:data-external-src="${@browserMedia.external(cover.imageUrl)}" referrerpolicy="no-referrer" data-media-fallback
                      alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
                 <span th:attr="hidden=${cover != null and @browserMedia.local(cover.imageUrl) ? 'hidden' : null}">
-                    <span th:replace="~{fragments/gym-wordmark :: wordmark(${g.name})}"></span>
+                    <span th:replace="~{fragments/gym-placeholder :: placeholder(${g})}"></span>
                 </span>
             </span>
             <div class="gym-catalog-card-content">

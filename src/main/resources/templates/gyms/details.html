@@ -10,20 +10,18 @@
 
     <div class="gym-detail-layout">
         <section class="fit-card gym-detail-info" aria-labelledby="gym-title">
-            <header class="gym-detail-heading" th:classappend="${#lists.isEmpty(gymPhotos) ? '' : 'gym-detail-heading-with-photo'}">
-                <th:block th:if="${#lists.isEmpty(gymPhotos)}">
-                    <span th:replace="~{fragments/gym-wordmark :: wordmark(${gym.name})}"></span>
-                </th:block>
+            <header class="gym-detail-heading gym-detail-heading-with-photo">
                 <div>
                     <span class="eyebrow" th:text="${gym.city.name}"></span>
                     <h1 id="gym-title" th:text="${gym.name}"></h1>
                     <p th:if="${!#strings.isEmpty(#strings.trim(gym.address))}" th:text="${gym.address}"></p>
                 </div>
             </header>
+            <div class="gym-detail-media" th:if="${#lists.isEmpty(gymPhotos)}"><span th:replace="~{fragments/gym-placeholder :: placeholder(${gym})}"></span></div>
             <div class="gym-detail-media" th:unless="${#lists.isEmpty(gymPhotos)}" th:with="cover=${gymPhotos[0]}">
                 <img class="gym-detail-cover" th:src="${@browserMedia.local(cover.imageUrl)} ? @{${cover.imageUrl}} : null" th:data-external-src="${@browserMedia.external(cover.imageUrl)}" referrerpolicy="no-referrer" data-media-fallback th:alt="${cover.altText}"
                      decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
-                <span th:hidden="${@browserMedia.local(cover.imageUrl)}" aria-hidden="true"><span th:replace="~{fragments/gym-wordmark :: wordmark(${gym.name})}"></span></span>
+                <span class="gym-detail-fallback" th:hidden="${@browserMedia.local(cover.imageUrl)}" aria-hidden="true"><span th:replace="~{fragments/gym-placeholder :: placeholder(${gym})}"></span></span>
                 <div class="gym-detail-photos" th:if="${#lists.size(gymPhotos) > 1}">
                     <a th:each="photo, row:${gymPhotos}" th:unless="${row.first}" th:href="@{${photo.imageUrl}}"
                        target="_blank" rel="noopener noreferrer">
@@ -84,7 +82,7 @@
             <p class="text-muted mb-0" th:if="${#lists.isEmpty(reviews)}">[[#{ui.there.are.no.comments.yet.be.the}]]</p>
             <article class="gym-comment" th:each="comment:${reviews}">
                 <header>
-                    <strong th:text="${comment.user.username}"></strong>
+                    <strong th:text="${comment.user != null ? comment.user.username : #messages.msg('ui.deleted.user')}" th:classappend="${comment.user == null ? 'text-muted' : ''}"></strong>
                     <time th:attr="datetime=${comment.createdAt}" th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}"></time>
                 </header>
                 <p class="gym-comment-text" th:text="${comment.comment}"></p>

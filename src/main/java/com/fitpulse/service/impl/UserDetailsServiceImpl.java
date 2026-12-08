@@ -26,6 +26,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .withUsername(user.getUsername())
                 .password(user.getPassword())
                 .roles(user.getRole().name())
+                // Checked only after the password matched (see AccountLoginConfig).
+                .accountLocked(user.isBlocked())
                 .build();
     }
 

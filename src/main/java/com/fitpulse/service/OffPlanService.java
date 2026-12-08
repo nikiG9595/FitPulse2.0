@@ -21,6 +21,7 @@ import java.util.*;
 public class OffPlanService {
     private static final ZoneId ZONE = ZoneId.of("Europe/Sofia");
     private static final int RECENT = 6;
+    private static final int RECENT_DAYS = 30;
 
     private final UserService users;
     private final OffPlanEntryRepository entries;
@@ -87,13 +88,17 @@ public class OffPlanService {
         return entries.findAllByUserAndDateOrderByTimeAscIdAsc(user, date);
     }
 
-    /** The latest different foods (same name and amount only once), newest first. */
+    /**
+     * Up to 6 different foods eaten in the last 30 days, newest first. A food appears once (its latest amount),
+     * whatever the amount. The page shows 3 and "Виж още" reveals the rest.
+     */
     @Transactional(readOnly = true)
     public List<OffPlanEntry> recent() {
         var seen = new HashSet<String>();
         var result = new ArrayList<OffPlanEntry>();
-        for (var entry : entries.findTop40ByUserOrderByCreatedAtDescIdDesc(users.getCurrentUser())) {
-            if (seen.add(entry.getName().toLowerCase(Locale.ROOT) + "|" + entry.getGrams())) result.add(entry);
+        LocalDate from = LocalDate.now(ZONE).minusDays(RECENT_DAYS - 1);
+        for (var entry : entries.findTop100ByUserAndDateGreaterThanEqualOrderByCreatedAtDescIdDesc(users.getCurrentUser(), from)) {
+            if (seen.add(entry.getName().strip().toLowerCase(Locale.ROOT))) result.add(entry);
             if (result.size() == RECENT) break;
         }
         return result;

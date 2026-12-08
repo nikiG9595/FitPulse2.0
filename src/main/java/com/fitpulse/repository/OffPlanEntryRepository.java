@@ -10,6 +10,6 @@ import java.util.Optional;
 
 public interface OffPlanEntryRepository extends JpaRepository<OffPlanEntry, Long> {
     List<OffPlanEntry> findAllByUserAndDateOrderByTimeAscIdAsc(User user, LocalDate date);
-    List<OffPlanEntry> findTop40ByUserOrderByCreatedAtDescIdDesc(User user);
+    List<OffPlanEntry> findTop100ByUserAndDateGreaterThanEqualOrderByCreatedAtDescIdDesc(User user, LocalDate from);
     Optional<OffPlanEntry> findByIdAndUser(Long id, User user);
 }

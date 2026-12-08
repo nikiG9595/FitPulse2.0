@@ -49,7 +49,7 @@
         <h2 id="landing-screens">[[#{landing.screens.title}]]</h2>
         <ul class="fp-landing-screens">
             <li>
-                <div class="fp-phone"><img th:src="@{/images/landing/screen-today.webp}" th:alt="#{landing.screen.today.alt}" width="390" height="760" loading="lazy"></div>
+                <div class="fp-phone"><img th:src="${#locale.language == 'en'} ? @{/images/landing/screen-today-en.webp} : @{/images/landing/screen-today.webp}" th:alt="#{landing.screen.today.alt}" width="390" height="760" loading="lazy"></div>
                 <p>[[#{landing.screen.today}]]</p>
             </li>
             <li>
@@ -64,7 +64,7 @@
     </section>
 
     <section class="fp-landing-section fp-landing-gyms" aria-labelledby="landing-gyms">
-        <img th:src="@{/images/gyms/atlet-fitness-ruse-01.webp}" alt="" width="640" height="400" loading="lazy">
+        <img th:src="@{/images/gyms/adeo-performance-ruse-03.webp}" alt="Adeo Performance" width="631" height="274" loading="lazy">
         <div>
             <h2 id="landing-gyms">[[#{landing.gyms.title}]]</h2>
             <p>[[#{landing.gyms.text}]]</p>

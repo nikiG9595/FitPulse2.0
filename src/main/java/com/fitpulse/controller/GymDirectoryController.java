@@ -33,7 +33,7 @@ public class GymDirectoryController {
             Map.entry("big-dogs-gym-ruse", "ChIJNcciYsRgrkARlCIitJnfvZk"),
             Map.entry("fitness-olimpia-ruse", "ChIJrYDxlSderkARjjQ-bU96444"),
             Map.entry("fitness-titan-ruse", "ChIJPxkaAcRgrkARvZ-M6HzvAb0"),
-            Map.entry("rhea-sport-beauty-ruse", "ChIJOcElElRnrkARsQtOf7a5rmo")
+            Map.entry("adeo-performance-ruse", "ChIJOcElElRnrkARsQtOf7a5rmo")
     );
     private static final Map<String, String> MAP_LINKS = Map.of(
             "move-gym-ruse", "https://www.google.com/maps?cid=1263603533349454735",
@@ -76,8 +76,16 @@ public class GymDirectoryController {
     }
 
     @GetMapping("/gyms/{slug}")
-    public String details(@PathVariable String slug, Model m, Authentication a) {
-        return detailsModel(service.published(slug), m, a);
+    public org.springframework.web.servlet.ModelAndView details(@PathVariable String slug, Model m, Authentication a) {
+        // A renamed gym keeps its old address working (e.g. /gyms/rhea-sport-beauty-ruse → /gyms/adeo-performance-ruse).
+        var moved = service.movedSlug(slug);
+        if (moved.isPresent()) {
+            var target = new org.springframework.web.servlet.view.RedirectView("/gyms/" + moved.get(), true);
+            target.setStatusCode(org.springframework.http.HttpStatus.MOVED_PERMANENTLY);
+            target.setExposeModelAttributes(false);
+            return new org.springframework.web.servlet.ModelAndView(target);
+        }
+        return new org.springframework.web.servlet.ModelAndView(detailsModel(service.published(slug), m, a));
     }
 
     private String detailsModel(Gym g, Model m, Authentication a) {

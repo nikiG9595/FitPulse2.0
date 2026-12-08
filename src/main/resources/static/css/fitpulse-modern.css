@@ -602,7 +602,6 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 .fp-profile-row-text small { overflow: hidden; color: var(--fp-muted); font-size: .8rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .fp-profile-count { min-width: 26px; padding: 2px 8px; border-radius: 999px; background: var(--fp-accent-soft); color: var(--fp-accent-hover); font-size: .8rem; font-weight: 800; text-align: center; }
 .fp-profile-group > :is(a, button) > .ui-icon { flex: none; width: 16px; height: 16px; color: var(--fp-muted); }
-.fp-profile-more .fp-profile-row-text { font-weight: 600; }
 .fp-profile-logout { margin: 0 0 8px; }
 :root body .fp-profile-logout button {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; border: 1px solid var(--fp-border);
@@ -672,6 +671,13 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 .fp-offplan-plus { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fp-accent-soft); color: var(--fp-accent-hover); font-weight: 800; }
 :root body .fp-offplan-recent h3 { margin: 12px 0 8px; color: var(--fp-muted); font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .fp-offplan-recent[hidden] { display: none; }
+/* "Виж още" under the 3 recent foods: a plain centred text link, not a food card. */
+:root body .fp-offplan-dialog .fp-offplan-recent button.fp-offplan-recent-more {
+  display: block; width: 100%; min-height: 40px; margin-top: 4px; padding: 8px 0; border: 0; background: none;
+  color: var(--fp-accent-hover); font-weight: 700; text-align: center;
+}
+:root body .fp-offplan-dialog .fp-offplan-recent button.fp-offplan-recent-more:hover { text-decoration: underline; }
+:root body .fp-offplan-dialog .fp-offplan-recent button.fp-offplan-recent-more[hidden] { display: none; }
 :root body .fp-offplan-manual { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--fp-accent-hover); font-weight: 700; }
 .fp-offplan-edit { display: grid; gap: 12px; }
 .fp-offplan-field { display: block; margin: 0; }
@@ -719,13 +725,13 @@ html, body { font-family: var(--fp-font); -webkit-font-smoothing: antialiased; t
 }
 :root body .fp-pager-go { min-height: 44px; margin-left: 8px; padding: 0 12px; border: 1px solid var(--fp-border); border-radius: 12px; background: var(--fp-field); color: var(--fp-text); }
 
-/* Profile → "Още": small links side by side, like the bottom of the start page. */
-.fp-profile-more-links { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 14px 14px; }
-:root body .fp-profile-more-links :is(a, button) {
+/* Profile → links below "Изход": small, centred, no frame or title, like the bottom of the start page. */
+.fp-profile-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 6px 0 12px; padding: 0 8px; text-align: center; }
+:root body .fp-profile-more :is(a, button) {
   padding: 4px 0; border: 0; background: none; color: var(--fp-muted); font-size: .85rem; font-weight: 500; text-decoration: none;
 }
-:root body .fp-profile-more-links :is(a, button):hover { color: var(--fp-accent-hover); text-decoration: underline; }
-:root body .fp-profile-more-links button[hidden] { display: none; }
+:root body .fp-profile-more :is(a, button):hover { color: var(--fp-accent-hover); text-decoration: underline; }
+:root body .fp-profile-more button[hidden] { display: none; }
 
 /* Admin notifications: red dot next to "Администрация" (menu ☰, profile) and "Ново · N" on admin section cards. */
 .admin-menu-dot { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: #ff354c; vertical-align: middle; }

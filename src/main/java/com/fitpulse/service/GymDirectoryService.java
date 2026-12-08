@@ -9,6 +9,12 @@ import com.fitpulse.exception.FitPulseException; import com.fitpulse.model.dto.*
      return gyms.search(ContentStatus.PUBLISHED,blank(city),blank(q),byRating,PageRequest.of(Math.max(0,page),12));
  }
  public List<City> activeCities(){return cities.findAllByActiveTrueOrderByName();}
+ @org.springframework.beans.factory.annotation.Autowired(required=false) private GymSlugRedirectRepository slugRedirects;
+ /** The current address of a renamed gym, when the slug is an old address that no gym uses any more. */
+ @Transactional(readOnly=true) public Optional<String> movedSlug(String slug){
+  if(slugRedirects==null||slug==null||gyms.findBySlug(slug).isPresent())return Optional.empty();
+  return slugRedirects.findById(slug).map(GymSlugRedirect::getGym).filter(g->g.getStatus()==ContentStatus.PUBLISHED).map(Gym::getSlug);
+ }
  public Gym published(String slug){return gyms.findBySlugAndStatus(slug,ContentStatus.PUBLISHED).orElseThrow(()->new FitPulseException("Фитнесът не е намерен."));}
  public Gym byId(Long id){return gyms.findById(id).orElseThrow(()->new FitPulseException("Фитнесът не е намерен."));}
  public Gym publishedById(Long id){Gym gym=byId(id);if(gym.getStatus()!=ContentStatus.PUBLISHED)throw new FitPulseException("Фитнесът не е публикуван.");return gym;}
@@ -47,7 +53,7 @@ import com.fitpulse.exception.FitPulseException; import com.fitpulse.model.dto.*
   User user = users.getCurrentUser();
   Review review = reviews.lockById(id).orElseThrow(() -> new FitPulseException("Коментарът не е намерен."));
   boolean admin = user.getRole() == com.fitpulse.model.enums.UserRole.ADMIN;
-  if (!admin && !review.getUser().getId().equals(user.getId())) {
+  if (!admin && (review.getUser() == null || !review.getUser().getId().equals(user.getId()))) {
    throw new org.springframework.security.access.AccessDeniedException("Нямаш право да изтриеш този коментар.");
   }
   if (!isRemoved(review)) {

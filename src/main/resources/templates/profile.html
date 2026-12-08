@@ -103,19 +103,6 @@
         </a>
     </nav>
 
-    <nav class="fp-profile-group fp-profile-more" aria-labelledby="profile-more-title">
-        <h2 id="profile-more-title">[[#{profile.more.title}]]</h2>
-        <!-- Small links side by side, like the bottom of the start page. -->
-        <div class="fp-profile-more-links">
-            <a th:href="@{/support}">[[#{ui.help.and.feedback}]]</a>
-            <a th:href="@{/terms}">[[#{legal.terms.title}]]</a>
-            <a th:href="@{/privacy}">[[#{legal.privacy.title}]]</a>
-            <a th:href="@{/cookies}">[[#{legal.cookies.title}]]</a>
-            <a th:href="@{/terms}+'#licenses'">[[#{legal.licenses}]]</a>
-            <button type="button" data-media-settings hidden>[[#{profile.more.media}]]</button>
-        </div>
-    </nav>
-
     <nav class="fp-profile-group" sec:authorize="hasRole('ADMIN')" th:aria-label="#{nav.admin}">
         <a th:href="@{/admin}">
             <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('bell')}"></svg></span>
@@ -127,5 +114,15 @@
     <form class="fp-profile-logout" th:action="@{/logout}" method="post">
         <button type="submit"><svg th:replace="~{fragments/icons :: icon('logout')}"></svg>[[#{nav.logout}]]</button>
     </form>
+
+    <!-- Small centred links below "Изход", without a frame or title, like the bottom of the start page. -->
+    <nav class="fp-profile-more" th:aria-label="#{profile.more.title}">
+        <a th:href="@{/support}">[[#{ui.help.and.feedback}]]</a>
+        <a th:href="@{/terms}">[[#{legal.terms.title}]]</a>
+        <a th:href="@{/privacy}">[[#{legal.privacy.title}]]</a>
+        <a th:href="@{/cookies}">[[#{legal.cookies.title}]]</a>
+        <a th:href="@{/terms}+'#licenses'">[[#{legal.licenses}]]</a>
+        <button type="button" data-media-settings hidden>[[#{profile.more.media}]]</button>
+    </nav>
 </main>
 <div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

@@ -131,6 +131,10 @@ public class GoogleLogin {
         // Log the classified failure only. Provider error descriptions can contain sensitive data.
         log.warn("Google OAuth callback failed: reason={}, flow={}", reason,
                 intent == null ? "login" : "link");
+        if ("account_blocked".equals(code)) {
+            response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/login?blocked"));
+            return;
+        }
         String page = intent != null && intent.linkTo() != null ? "/profile/edit"
                 : "signup_required".equals(reason) ? "/register/google" : "/login";
         String query = "signup_required".equals(reason) ? "" : "?googleFailure=" + reason;
@@ -169,7 +173,10 @@ public class GoogleLogin {
         String subject = google.getSubject();
         var existing = users.findByGoogleSubject(subject);
         if (intent == null) {
-            if (existing.isPresent()) return existing.get();
+            if (existing.isPresent()) {
+                if (existing.get().isBlocked()) throw rejected("account_blocked");
+                return existing.get();
+            }
             String email = verifiedEmail(google);
             if (!users.findTop2ByEmailIgnoreCase(email).isEmpty()) throw rejected("account_exists");
             request.getSession().setAttribute(SIGNUP,

@@ -63,9 +63,12 @@ class AdminUserControllerSecurityTest {
     @MockitoBean(name = "userServiceImpl")
     private UserService userService;
 
+    @MockitoBean
+    private com.fitpulse.service.AdminUserService adminUserService;
+
     @Test
     void adminCanAccessUserManagementPage() throws Exception {
-        when(userService.getAllUsers()).thenReturn(List.of());
+        when(adminUserService.search(any(), any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(org.springframework.data.domain.Page.empty());
 
         mockMvc.perform(get("/admin/users").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
@@ -76,6 +79,42 @@ class AdminUserControllerSecurityTest {
     void memberReceivesForbiddenAccess() throws Exception {
         mockMvc.perform(get("/admin/users").with(user("member").roles("MEMBER")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void memberCannotUseAnyUserAdministrationAction() throws Exception {
+        UUID id = UUID.randomUUID();
+        for (String action : List.of("block", "unblock", "delete", "hide-profile", "role")) {
+            mockMvc.perform(post("/admin/users/{id}/" + action, id).with(user("member").roles("MEMBER")).with(csrf())
+                            .param("reason", "x").param("confirmUsername", "x").param("role", "ADMIN"))
+                    .andExpect(status().isForbidden());
+        }
+        mockMvc.perform(get("/admin").with(user("member").roles("MEMBER"))).andExpect(status().isForbidden());
+        org.mockito.Mockito.verifyNoInteractions(adminUserService);
+    }
+
+    @Test
+    void hideProfileButtonPostsToAWorkingAddress() throws Exception {
+        UUID id = UUID.randomUUID();
+        mockMvc.perform(post("/admin/users/{id}/hide-profile", id).with(user("admin").roles("ADMIN")).with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attribute("success", "Публичният профил е скрит."));
+        verify(adminUserService).hideProfile(id);
+    }
+
+    @Test
+    void blockUnblockAndDeleteReachTheService() throws Exception {
+        UUID id = UUID.randomUUID();
+        mockMvc.perform(post("/admin/users/{id}/block", id).with(user("admin").roles("ADMIN")).with(csrf()).param("reason", "Спам"))
+                .andExpect(redirectedUrl("/admin/users"));
+        verify(adminUserService).block(id, "Спам");
+        mockMvc.perform(post("/admin/users/{id}/unblock", id).with(user("admin").roles("ADMIN")).with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"));
+        verify(adminUserService).unblock(id);
+        doThrow(new FitPulseException("За потвърждение въведете точно потребителското име."))
+                .when(adminUserService).delete(id, "wrong");
+        mockMvc.perform(post("/admin/users/{id}/delete", id).with(user("admin").roles("ADMIN")).with(csrf()).param("confirmUsername", "wrong"))
+                .andExpect(flash().attribute("error", "За потвърждение въведете точно потребителското име."));
     }
 
     @Test

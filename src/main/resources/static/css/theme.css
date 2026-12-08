@@ -412,22 +412,81 @@ html[lang="en"] .fitpulse-banner { position:relative;container-type:size;overflo
     .gym-catalog-photo { transition: transform .2s ease; }
     .gym-catalog-card:is(:hover,:focus-visible) .gym-catalog-photo { transform: scale(1.035); }
 }
-.gym-wordmark {
+/* Photo placeholder for gyms without a photo: FitPulse colours, the pulse line and the gym's initials. */
+.gym-catalog-media > span:not([hidden]),.gym-detail-fallback:not([hidden]) { display: block; }
+.gym-placeholder {
+    position: relative;
     display: grid;
     place-items: center;
-    min-height: 76px;
-    padding: 10px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    isolation: isolate;
     border-radius: 10px;
-    border-block-end: 2px solid var(--fp-accent);
-    background: var(--fp-bg);
+    background:
+        radial-gradient(120% 90% at 12% 8%, rgb(255 103 40 / 34%), transparent 58%),
+        radial-gradient(90% 80% at 92% 100%, rgb(255 103 40 / 16%), transparent 60%),
+        linear-gradient(145deg, var(--fp-field), var(--fp-bg));
+    box-shadow: inset 0 0 0 1px var(--fp-border);
     color: var(--fp-text);
-    font-size: .76rem;
-    font-weight: 800;
-    line-height: 1.2;
-    text-align: center;
-    overflow-wrap: anywhere;
 }
-.gym-catalog-card:hover .gym-wordmark { background: var(--fp-field); }
+.gym-placeholder::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(var(--fp-chart-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--fp-chart-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 78%);
+    opacity: .55;
+}
+.gym-placeholder-pulse {
+    position: absolute;
+    inset: auto 0 50% 0;
+    width: 100%;
+    height: 34%;
+    transform: translateY(50%);
+    z-index: -1;
+    fill: none;
+    stroke: var(--fp-accent);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    opacity: .55;
+}
+.gym-placeholder-mark {
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 26%, 104px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--fp-surface);
+    box-shadow: 0 0 0 3px var(--fp-accent), 0 10px 28px rgb(0 0 0 / 28%);
+    font-size: clamp(1.35rem, 4.6vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: .02em;
+    line-height: 1;
+}
+.gym-placeholder-caption {
+    position: absolute;
+    inset-inline-start: 12px;
+    inset-block-end: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--fp-surface);
+    color: var(--fp-muted);
+    font-size: .72rem;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--fp-border);
+}
+:root[data-bs-theme="light"] .gym-placeholder-mark { box-shadow: 0 0 0 3px var(--fp-accent), 0 10px 24px rgb(32 38 51 / 14%); }
+@media (prefers-reduced-motion: no-preference) {
+    .gym-catalog-card .gym-placeholder-mark { transition: transform .2s ease; }
+    .gym-catalog-card:is(:hover,:focus-visible) .gym-placeholder-mark { transform: scale(1.06); }
+}
 
 .gym-catalog-card-content h2 {
     margin: 0 0 4px;
@@ -532,3 +591,59 @@ html:not([data-external-media="allowed"]) .exercise-video-frame:has(iframe[data-
 html:not([data-external-media="allowed"]) .gym-detail-photos a:has(>img[data-external-src]),
 html[data-external-media="allowed"] .media-video-settings { display:none!important; }
 @media print { .fitpulse-footer,.media-choice,.media-dialog { display:none!important; } }
+
+/* /admin/users: a table on wide screens, one card per user on phones. */
+.admin-users-filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; align-items: center; }
+.admin-users-table-wrap { padding: 0; overflow-x: auto; }
+.admin-users-table { margin: 0; --bs-table-bg: transparent; }
+.admin-users-table th { color: var(--fp-muted); font-size: .78rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.admin-users-table :is(th,td) { padding: 12px 14px; vertical-align: top; border-color: var(--fp-border); }
+.admin-users-table tbody tr.is-blocked { background: color-mix(in srgb, var(--fp-danger-bg) 55%, transparent); }
+.admin-user-email span { overflow-wrap: anywhere; }
+.admin-user-status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.admin-user-status.is-active { background: var(--fp-success-bg); color: var(--fp-success); }
+.admin-user-status.is-blocked { background: var(--fp-danger-bg); color: var(--fp-danger); }
+.admin-user-reason { margin-top: 4px; color: var(--fp-text); overflow-wrap: anywhere; }
+.admin-user-role { display: flex; gap: 6px; align-items: center; }
+.admin-user-role .form-select { min-width: 9.5rem; }
+.admin-user-actions { display: flex; flex-direction: column; gap: 8px; min-width: 13rem; }
+.admin-user-action > summary { list-style: none; }
+.admin-user-action > summary::-webkit-details-marker { display: none; }
+.admin-user-action[open] > summary { margin-bottom: 8px; }
+.admin-user-action > form { padding: 12px; border-radius: 12px; background: var(--fp-field); border: 1px solid var(--fp-border); }
+.admin-user-warning { margin: 0 0 8px; font-size: .82rem; color: var(--fp-danger); }
+.admin-audit-action { font-weight: 700; }
+.admin-audit-action.is-block, .admin-audit-action.is-delete { color: var(--fp-danger); }
+.admin-audit-action.is-unblock { color: var(--fp-success); }
+
+@media (max-width: 767.98px) {
+    .admin-users-filters { grid-template-columns: 1fr; }
+    .admin-users-table-wrap { padding: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible; }
+    .admin-users-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .admin-users-table, .admin-users-table tbody, .admin-users-table tr, .admin-users-table td { display: block; width: 100%; }
+    .admin-users-table tr {
+        margin-bottom: 14px;
+        padding: 6px 14px;
+        border: 1px solid var(--fp-border);
+        border-radius: var(--fp-radius);
+        background: var(--fp-surface);
+    }
+    .admin-users-table tbody tr.is-blocked { border-color: var(--fp-danger); background: var(--fp-surface); }
+    .admin-users-table td {
+        display: grid;
+        grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--fp-border);
+    }
+    .admin-users-table td:last-child { border-bottom: 0; }
+    .admin-users-table td::before { content: attr(data-label); color: var(--fp-muted); font-size: .78rem; font-weight: 700; }
+    .admin-users-table td.admin-user-name { display: block; padding-top: 10px; font-size: 1.05rem; }
+    .admin-users-table td.admin-user-name::before { content: none; }
+    .admin-users-table td.admin-user-actions { display: flex; min-width: 0; }
+    .admin-users-table td.admin-user-actions::before { margin-bottom: 2px; }
+    .admin-user-role { flex-wrap: wrap; }
+    .admin-user-role .form-select { min-width: 0; flex: 1 1 100%; }
+    .admin-user-actions .btn { min-height: 40px; }
+    .admin-user-action > summary.btn { width: 100%; }
+}

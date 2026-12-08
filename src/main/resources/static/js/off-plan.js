@@ -10,6 +10,8 @@
     const results = $('[data-offplan-results]');
     const recent = $('[data-offplan-recent]');
     const recentList = $('[data-offplan-recent-list]');
+    const recentMore = $('[data-offplan-recent-more]');
+    const RECENT_SHOWN = 3; // "Виж още" reveals the rest (the server sends up to 6).
     const form = $('[data-offplan-form]');
     const back = $('[data-offplan-back]');
     const portions = $('[data-offplan-portions]');
@@ -92,11 +94,18 @@
                 text('small', `${format(entry.grams)} ${msg.msgGrams} · ${format(entry.calories)} ${msg.msgKcal}`),
                 text('span', '+', 'fp-offplan-plus')
             ], () => repeat(entry))));
+            [...recentList.children].forEach((row, index) => { row.hidden = index >= RECENT_SHOWN; });
+            recentMore.hidden = entries.length <= RECENT_SHOWN;
             recent.hidden = entries.length === 0 || query.value.trim().length > 0;
         } catch {
             // Recent foods are optional.
         }
     }
+
+    recentMore.addEventListener('click', () => {
+        [...recentList.children].forEach(row => { row.hidden = false; });
+        recentMore.hidden = true;
+    });
 
     async function repeat(entry) {
         const body = new URLSearchParams({ date, _csrf: csrf() });

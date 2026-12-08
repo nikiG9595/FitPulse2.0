@@ -637,3 +637,6 @@ body:has(.fp-mobile-tabs) main.page .form-control {
         transform: scale(.97);
     }
 }
+
+/* Progress: "Добави измерване" is the only add button; centred under the centred heading. */
+.fp-progress-page .module-heading .program-header-actions { display: flex; justify-content: center; width: 100%; margin: 4px 0 0; }

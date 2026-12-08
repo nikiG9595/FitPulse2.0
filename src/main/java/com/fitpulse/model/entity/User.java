@@ -48,6 +48,30 @@ public class User {
 
     public java.time.LocalDateTime getCreatedAt() { return createdAt; }
 
+    // Blocked by an administrator: cannot sign in; the reason is visible only to administrators.
+    @Column(nullable = false) private boolean blocked;
+    @Column(name = "blocked_reason", length = 500) private String blockedReason;
+    @Column(name = "blocked_at") private java.time.LocalDateTime blockedAt;
+    @Column(name = "last_login_at") private java.time.LocalDateTime lastLoginAt;
+
+    public boolean isBlocked() { return blocked; }
+    public String getBlockedReason() { return blockedReason; }
+    public java.time.LocalDateTime getBlockedAt() { return blockedAt; }
+    public java.time.LocalDateTime getLastLoginAt() { return lastLoginAt; }
+    public void setLastLoginAt(java.time.LocalDateTime value) { lastLoginAt = value; }
+
+    public void block(String reason, java.time.LocalDateTime at) {
+        blocked = true;
+        blockedReason = reason;
+        blockedAt = at;
+    }
+
+    public void unblock() {
+        blocked = false;
+        blockedReason = null;
+        blockedAt = null;
+    }
+
     @Column(length = 32)
     private String acceptedTermsVersion;
     private Instant termsAcceptedAt;
