@@ -83,10 +83,13 @@
             </div>
             <div class="fp-intake-actions" th:if="${intake.date == intake.today and intake.plan.listed}">
                 <a th:if="${intake.plan.weeklyMenu != null}" th:href="@{/meal-plans/my/{id}/shopping(id=${intake.plan.id},from=${intake.date},days=${intake.date.dayOfWeek.value})}">[[#{ui.shopping.list}]]</a>
-                <form th:if="${#lists.size(intake.choices) == 1}" method="post" th:action="@{/meal-plans/my/{id}/remove(id=${intake.plan.id})}"
-                      th:data-confirm="#{mobile.end.plan.confirm}">
-                    <button type="submit">[[#{mobile.end.plan}]]</button>
-                </form>
+                <details class="fp-intake-more" th:if="${#lists.size(intake.choices) == 1}">
+                    <summary th:aria-label="#{mobile.intake.more}" th:title="#{mobile.intake.more}"><span aria-hidden="true">⋯</span></summary>
+                    <form method="post" th:action="@{/meal-plans/my/{id}/remove(id=${intake.plan.id})}"
+                          th:data-confirm="#{mobile.end.plan.confirm}">
+                        <button type="submit">[[#{mobile.end.plan}]]</button>
+                    </form>
+                </details>
             </div>
             <p class="fp-intake-note" th:if="${intake.previousPortions > 0}">[[#{mobile.intake.previous.portions}]]</p>
             <p class="fp-intake-note" th:if="${#lists.isEmpty(intake.meals)}">[[#{mobile.intake.no.meals}]]</p>
@@ -129,6 +132,28 @@
                 </form>
             </article>
         </th:block>
+        <!-- Food outside the plan: listed under the meals, counted in the day's totals, neutral wording. -->
+        <section class="fp-offplan" th:aria-label="#{offplan.day}">
+            <th:block th:unless="${#lists.isEmpty(intake.offPlan)}">
+                <div class="fp-offplan-head">
+                    <h3 th:text="${intake.date == intake.today ? #messages.msg('offplan.today') : #messages.msg('offplan.day')}"></h3>
+                    <p th:text="${intake.date == intake.today ? #messages.msg('offplan.total.today', #numbers.formatDecimal(intake.offPlanTotals.calories,1,0)) : #messages.msg('offplan.total.day', #numbers.formatDecimal(intake.offPlanTotals.calories,1,0))}"></p>
+                </div>
+                <ul class="fp-offplan-list">
+                    <li th:each="entry : ${intake.offPlan}">
+                        <span class="fp-offplan-name"><strong th:text="${entry.name}"></strong>
+                            <small>[[${#numbers.formatDecimal(entry.grams,1,0)}]] [[#{mobile.intake.grams}]] · [[${#temporals.format(entry.time, 'HH:mm')}]]</small></span>
+                        <span class="fp-offplan-kcal">[[${#numbers.formatDecimal(entry.calories,1,0)}]] [[#{mobile.intake.kcal}]]</span>
+                        <form method="post" th:action="@{/meal-plans/off-plan/{id}/delete(id=${entry.id})}" data-intake-post>
+                            <button type="submit" class="fp-offplan-delete" th:aria-label="#{offplan.delete(${entry.name})}" th:title="#{action.delete}">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </th:block>
+            <button type="button" class="fp-offplan-add" data-offplan-open th:data-date="${intake.date}">[[#{offplan.add}]]</button>
+        </section>
     </section>
 
     <div th:fragment="macro(label, icon, consumed, planned)" class="fp-intake-macro">

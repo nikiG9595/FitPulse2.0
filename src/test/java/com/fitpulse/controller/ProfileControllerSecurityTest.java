@@ -70,6 +70,7 @@ class ProfileControllerSecurityTest {
     @MockitoBean private UserRepository userRepository;
     @MockitoBean private FavoriteGymRepository favoriteGymRepository;
     @MockitoBean private ProgressRecordRepository progressRecordRepository;
+    @MockitoBean private com.fitpulse.service.ProfileOverviewService profileOverviewService;
 
     @Test
     void authenticatedUserCanOpenEditProfilePage() throws Exception {

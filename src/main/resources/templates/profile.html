@@ -1,95 +1,128 @@
 <!doctype html>
-<html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/head :: head(#{ui.my.profile})}"></head>
 <body class="page-bg">
 <div th:replace="~{fragments/nav :: nav}"></div>
-<main class="container page profile-page profile-overview">
+<main class="container page profile-page fp-profile" th:with="o=${overview}">
     <div th:if="${newUser}" class="alert alert-success" role="status">[[#{ui.welcome.to.fitpulse.fill.in.your.details}]]</div>
     <div th:if="${param.updated}" class="alert alert-success" role="status">[[#{ui.your.profile.was.updated}]]</div>
-    <header class="profile-header fit-card">
-        <div class="profile-identity">
-            <div class="profile-avatar" th:with="hasPhoto=${@profilePhotos.exists(user.id)}">
-                <img th:if="${hasPhoto}" class="account-photo profile-avatar-image" th:src="@{/profile/photo}" alt="">
-                <th:block th:unless="${hasPhoto}"><svg th:replace="~{fragments/icons :: icon('user')}"></svg></th:block>
-            </div>
-            <div class="profile-intro">
-                <h1 th:text="${#strings.isEmpty(user.displayName)?user.username:user.displayName}"></h1>
-                <p class="profile-username" th:text="'@'+${user.username}"></p>
-                <span class="privacy-badge"><svg th:replace="~{fragments/icons :: icon('lock')}"></svg><span th:text="${user.publicProfile?#messages.msg('ui.public.profile'):#messages.msg('ui.private.profile')}"></span></span>
-                <p class="profile-bio" th:if="${!#strings.isEmpty(user.bio)}" th:text="${user.bio}"></p>
-            </div>
+
+    <!-- Compact top: photo, name, @username, edit. -->
+    <header class="fp-profile-top">
+        <div class="fp-profile-avatar" th:with="hasPhoto=${@profilePhotos.exists(user.id)}">
+            <img th:if="${hasPhoto}" class="account-photo" th:src="@{/profile/photo}" alt="" width="56" height="56">
+            <th:block th:unless="${hasPhoto}"><svg th:replace="~{fragments/icons :: icon('user')}"></svg></th:block>
         </div>
-        <a class="fp-mobile-only fp-profile-edit-icon" th:href="@{/profile/edit}" th:aria-label="#{ui.edit.your.profile}"><svg th:replace="~{fragments/icons :: icon('edit')}"></svg></a>
-        <div class="profile-progress">
-            <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('progress')}"></svg></span>
-            <div>
-                <h2>[[#{nav.progress}]]</h2>
-                <p>[[#{ui.weight.body.measurements.and.measurement.history}]]</p>
-                <a class="btn btn-outline-light btn-sm" th:href="@{/progress}">[[#{ui.view.progress}]]</a>
-            </div>
+        <div class="fp-profile-name">
+            <h1 th:text="${#strings.isEmpty(user.displayName)?user.username:user.displayName}"></h1>
+            <p th:text="'@'+${user.username}"></p>
         </div>
-        <div class="profile-actions">
-            <a class="btn btn-pulse" th:href="@{/profile/edit}">[[#{ui.edit.your.profile}]]</a>
-            <a class="profile-settings-link" th:href="@{/profile/edit#privacy-settings}">[[#{ui.privacy.settings}]]</a>
-            <a class="profile-settings-link" th:if="${user.publicProfile}" th:href="@{/users/{username}(username=${user.username})}">[[#{ui.view.your.public.profile}]]</a>
-        </div>
+        <a class="fp-profile-edit" th:href="@{/profile/edit}" th:aria-label="#{ui.edit.your.profile}" th:title="#{ui.edit.your.profile}">
+            <svg th:replace="~{fragments/icons :: icon('edit')}"></svg>
+        </a>
     </header>
 
-    <section class="fp-mobile-only fp-profile-metrics" th:if="${personalDataSummary.height != null or personalDataSummary.weight != null or profileAge != null}">
-        <h2>[[#{ui.personal.details}]]</h2>
+    <section class="fp-profile-progress" aria-labelledby="profile-progress-title">
+        <div class="fp-profile-group-title">
+            <h2 id="profile-progress-title">[[#{profile.progress.title}]]</h2>
+            <a th:href="@{/progress}">[[#{ui.view.progress}]]</a>
+        </div>
         <dl>
-            <div th:if="${personalDataSummary.height != null}"><dt><svg th:replace="~{fragments/icons :: icon('mobility')}"></svg>[[#{mobile.height}]]</dt><dd>[[${#numbers.formatDecimal(personalDataSummary.height,1,0)}]] <span>[[#{mobile.cm}]]</span></dd></div>
-            <div th:if="${personalDataSummary.weight != null}"><dt><svg th:replace="~{fragments/icons :: icon('target')}"></svg>[[#{mobile.weight}]]</dt><dd>[[${#numbers.formatDecimal(personalDataSummary.weight,1,1)}]] <span>[[#{mobile.kg}]]</span></dd></div>
-            <div th:if="${profileAge != null}"><dt><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg>[[#{mobile.age}]]</dt><dd>[[${profileAge}]] <span>[[#{mobile.years}]]</span></dd></div>
+            <div>
+                <dt>[[#{profile.progress.weight}]]</dt>
+                <dd th:if="${o.weightChange != null}">
+                    <strong th:text="${(o.weightChange.signum() > 0 ? '+' : (o.weightChange.signum() < 0 ? '−' : '')) + #numbers.formatDecimal(o.weightChange.abs(), 1, 1)}"></strong>
+                    <span>[[#{mobile.kg}]]</span></dd>
+                <dd th:if="${o.weightChange == null}"><a th:href="@{/progress}">[[#{profile.progress.weight.empty}]]</a></dd>
+            </div>
+            <div>
+                <dt>[[#{profile.progress.workouts}]]</dt>
+                <dd><strong th:text="${o.workoutsThisMonth}"></strong></dd>
+            </div>
         </dl>
     </section>
 
-    <nav class="fp-mobile-only fp-settings" th:aria-label="#{profile.settings}">
-        <a th:href="@{/profile/edit}">[[#{ui.personal.details}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <a th:href="@{/profile/edit#privacy-settings}">[[#{ui.privacy.settings}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <a th:if="${user.publicProfile}" th:href="@{/users/{username}(username=${user.username})}">[[#{ui.view.your.public.profile}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        <a th:href="@{/profile/edit#account-settings}">[[#{mobile.account.settings}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-    </nav>
-    <section aria-labelledby="profile-tools-heading">
-        <div class="section-heading profile-section-heading">
-            <div>
-                <span class="eyebrow">[[#{ui.personal.space}]]</span>
-                <h2 id="profile-tools-heading">[[#{ui.everything.for.your.progress}]]</h2>
-            </div>
-        </div>
-        <div class="profile-tools">
-            <a class="profile-tool" th:href="@{/exercises}">
-                <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('target')}"></svg></span>
-                <div><h3>[[#{ui.muscle.navigator.2}]]</h3><p>[[#{ui.find.exercises.by.muscle.group}]]</p></div>
-                <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
-            </a>
-            <a class="profile-tool profile-tool-wide-only" th:href="@{/programs/my#my-programs}">
-                <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('program')}"></svg></span>
-                <div><h3>[[#{ui.my.workouts}]]</h3><p>[[#{ui.your.programs.by.training.day}]]</p></div>
-                <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
-            </a>
-            <a class="profile-tool profile-tool-wide-only" th:href="@{/meal-plans/my}">
-                <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('meal')}"></svg></span>
-                <div><h3>[[#{ui.my.plan}]]</h3><p>[[#{ui.your.meals.recipes.and.portions}]]</p></div>
-                <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
-            </a>
-            <a class="profile-tool" th:href="@{/profile/foods}">
-                <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg></span>
-                <div><h3>[[#{foods.excluded.title}]]</h3><p>[[#{foods.excluded.tool}]]</p></div>
-                <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
-            </a>
-            <a class="profile-tool" th:href="@{/profile/favorites}">
-                <span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('heart')}"></svg></span>
-                <div><h3>[[#{ui.favorite.gyms}]]</h3><p>[[#{ui.see.your.saved.gyms}]]</p></div>
-                <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
-            </a>
-        </div>
-    </section>
-
-    <section class="fit-card mt-4 personal-data-panel" th:if="${!profileComplete}" th:object="${profileUpdateRequest}"><h2 class="h4">[[#{ui.personal.details}]]</h2>
+    <section class="fit-card mt-3 personal-data-panel" th:if="${!profileComplete}" th:object="${profileUpdateRequest}"><h2 class="h5">[[#{ui.personal.details}]]</h2>
         <form id="personal-data-form" th:action="@{/profile/personal-data}" method="post"><div class="alert alert-danger" th:if="${globalError}" th:text="${@uiText.label(globalError)}"></div><div th:replace="~{profile-edit :: personalFields}"></div><button class="btn btn-pulse mt-3" type="submit">[[#{ui.save.details}]]</button></form>
     </section>
-    <aside class="profile-privacy-note"><svg th:replace="~{fragments/icons :: icon('lock')}"></svg><p>[[#{ui.your.journal.calendar.personal.plans.and.measurements}]] <span th:text="${user.publicProfile?#messages.msg('ui.your.public.profile.shows.your.name.and'):#messages.msg('ui.your.public.profile.is.disabled')}"></span> <span th:if="${user.publicProfile}" th:text="${user.showCity?#messages.msg('ui.your.city.is.visible'):#messages.msg('ui.your.city.is.hidden')}"></span> <span th:if="${user.publicProfile}" th:text="${user.showFavorites?#messages.msg('ui.your.favorite.gyms.are.visible'):#messages.msg('ui.your.favorite.gyms.are.hidden')}"></span></p></aside>
 
+    <nav class="fp-profile-group" aria-labelledby="profile-plan-title">
+        <h2 id="profile-plan-title">[[#{profile.plan.title}]]</h2>
+        <a th:href="${o.activeProgram != null} ? @{/programs/my/{id}(id=${o.activeProgram.id})} : @{/programs}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('dumbbell')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{profile.plan.program}]]</span>
+                <small th:text="${o.activeProgram != null ? @uiText.programCopyName(o.activeProgram) : #messages.msg('profile.plan.program.none')}"></small></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+        <a th:href="${o.activePlan != null} ? @{/meal-plans/my/{id}(id=${o.activePlan.id})} : @{/meal-plans}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('meal')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{profile.plan.meals}]]</span>
+                <small th:text="${o.activePlan != null ? @uiText.mealCopyName(o.activePlan) : #messages.msg('profile.plan.meals.none')}"></small></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+        <a th:href="@{/profile/foods}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{foods.excluded.title}]]</span><small>[[#{foods.excluded.tool}]]</small></span>
+            <span class="fp-profile-count" th:if="${o.excludedFoods > 0}" th:text="${o.excludedFoods}"></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+    </nav>
+
+    <nav class="fp-profile-group" aria-labelledby="profile-favorites-title">
+        <h2 id="profile-favorites-title">[[#{profile.favorites.title}]]</h2>
+        <a th:href="@{/profile/favorites}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('heart')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{profile.favorites.gyms}]]</span></span>
+            <span class="fp-profile-count" th:if="${o.favoriteGyms > 0}" th:text="${o.favoriteGyms}"></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+    </nav>
+
+    <nav class="fp-profile-group" aria-labelledby="profile-settings-title">
+        <h2 id="profile-settings-title">[[#{profile.settings.title}]]</h2>
+        <a th:href="@{/profile/edit}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('user')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{ui.personal.details}]]</span></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+        <a th:href="@{/profile/edit#privacy-settings}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('lock')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{profile.settings.privacy}]]</span>
+                <small th:text="${user.publicProfile ? #messages.msg('ui.public.profile') : #messages.msg('ui.private.profile')}"></small></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+        <a th:if="${user.publicProfile}" th:href="@{/users/{username}(username=${user.username})}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('share')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{ui.view.your.public.profile}]]</span></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+        <a th:href="@{/profile/edit#account-settings}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('user-circle')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{profile.settings.account}]]</span></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+    </nav>
+
+    <nav class="fp-profile-group fp-profile-more" aria-labelledby="profile-more-title">
+        <h2 id="profile-more-title">[[#{profile.more.title}]]</h2>
+        <a th:href="@{/support}"><span class="fp-profile-row-text"><span>[[#{ui.help.and.feedback}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:href="@{/terms}"><span class="fp-profile-row-text"><span>[[#{legal.terms.title}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:href="@{/privacy}"><span class="fp-profile-row-text"><span>[[#{legal.privacy.title}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:href="@{/cookies}"><span class="fp-profile-row-text"><span>[[#{legal.cookies.title}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <a th:href="@{/terms}+'#licenses'"><span class="fp-profile-row-text"><span>[[#{legal.licenses}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        <button type="button" data-media-settings hidden><span class="fp-profile-row-text"><span>[[#{profile.more.media}]]</span></span><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></button>
+    </nav>
+
+    <nav class="fp-profile-group" sec:authorize="hasRole('ADMIN')" th:aria-label="#{nav.admin}">
+        <a th:href="@{/admin}">
+            <span class="fp-profile-row-icon"><svg th:replace="~{fragments/icons :: icon('bell')}"></svg></span>
+            <span class="fp-profile-row-text"><span>[[#{nav.admin}]]</span></span>
+            <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg>
+        </a>
+    </nav>
+
+    <form class="fp-profile-logout" th:action="@{/logout}" method="post">
+        <button type="submit"><svg th:replace="~{fragments/icons :: icon('logout')}"></svg>[[#{nav.logout}]]</button>
+    </form>
 </main>
 <div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

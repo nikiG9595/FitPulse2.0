@@ -26,6 +26,7 @@
         <h2 th:text="#{legal.privacy.rights.title}"></h2>
         <p th:text="#{legal.privacy.rights}"></p>
         <p th:text="#{legal.privacy.contact}"></p>
+        <p th:if="${supportEmail}">[[#{support.email.label}]] <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}"></a></p>
         <p><a th:href="@{/support}" th:text="#{ui.help.and.feedback}"></a> ·
            <a href="https://cpdp.bg/" rel="noreferrer" th:text="#{legal.privacy.authority}"></a></p>
     </article>

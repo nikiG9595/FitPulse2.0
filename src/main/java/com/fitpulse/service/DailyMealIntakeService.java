@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fitpulse.model.dto.WeeklyMenu;
 import com.fitpulse.model.entity.DailyMealIntake;
+import com.fitpulse.model.entity.OffPlanEntry;
 import com.fitpulse.model.entity.User;
 import com.fitpulse.model.entity.UserMealPlan;
 import com.fitpulse.repository.DailyMealIntakeRepository;
@@ -34,10 +35,12 @@ public class DailyMealIntakeService {
     private final EntityManager entities;
     private final ObjectMapper mapper;
     private final MealPlanHistory history;
+    private final OffPlanService offPlan;
 
     public DailyMealIntakeService(UserService users, UserRepository accounts, UserMealPlanRepository plans,
                                   DailyMealIntakeRepository intake, PersonalNutritionService nutrition,
-                                  EntityManager entities, ObjectMapper mapper, MealPlanHistory history) {
+                                  EntityManager entities, ObjectMapper mapper, MealPlanHistory history, OffPlanService offPlan) {
+        this.offPlan = offPlan;
         this.users = users;
         this.accounts = accounts;
         this.plans = plans;
@@ -80,10 +83,14 @@ public class DailyMealIntakeService {
                 .map(entry -> new MealItem(entry.getMealIndex(), entry.getMealRevision(), savedMeal(entry),
                         Totals.from(entry), true)).toList();
         items.addAll(historicalItems);
-        var consumed = entries.stream().map(Totals::from).reduce(Totals.ZERO, Totals::plus);
+        var outside = offPlan.on(user, date);
+        var offPlanTotals = outside.stream().map(Totals::from).reduce(Totals.ZERO, Totals::plus);
+        // Food outside the plan counts towards the day, without warnings and without changing other days.
+        var consumed = entries.stream().map(Totals::from).reduce(Totals.ZERO, Totals::plus).plus(offPlanTotals);
         var currentPlan = activePlan(choices);
         boolean canReplace = active != null && currentPlan != null && active.getId().equals(currentPlan.getId());
-        return new Today(date, today, choices, previous, active, items, planned, consumed, previousPortions, canReplace);
+        return new Today(date, today, choices, previous, active, items, planned, consumed, previousPortions, canReplace,
+                outside, offPlanTotals);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -154,7 +161,7 @@ public class DailyMealIntakeService {
                 && (plan.isListed() || (plan.getIntakeEndedOn() != null && !date.isAfter(plan.getIntakeEndedOn())));
     }
 
-    static UserMealPlan activePlan(List<UserMealPlan> choices) {
+    public static UserMealPlan activePlan(List<UserMealPlan> choices) {
         return choices.stream().max(Comparator.comparing(UserMealPlan::isIntakeSelected)
                 .thenComparing(plan -> plan.getWeeklyMenu() != null && !plan.getWeeklyMenu().isBlank())
                 .thenComparing(UserMealPlan::getId)).orElse(null);
@@ -209,7 +216,8 @@ public class DailyMealIntakeService {
 
     public record Today(LocalDate date, LocalDate today, List<UserMealPlan> choices, List<UserMealPlan> historical,
                         UserMealPlan plan, List<MealItem> meals,
-                        Totals planned, Totals consumed, int previousPortions, boolean canReplace) {}
+                        Totals planned, Totals consumed, int previousPortions, boolean canReplace,
+                        List<OffPlanEntry> offPlan, Totals offPlanTotals) {}
 
     public record Totals(double calories, double protein, double carbs, double fat) {
         private static final Totals ZERO = new Totals(0, 0, 0, 0);
@@ -217,6 +225,10 @@ public class DailyMealIntakeService {
         private static Totals from(WeeklyMenu.Meal meal) {
             double protein = meal.protein(), carbs = meal.carbs(), fat = meal.fat();
             return new Totals(4 * protein + 4 * carbs + 9 * fat, protein, carbs, fat);
+        }
+
+        private static Totals from(OffPlanEntry entry) {
+            return new Totals(entry.getCalories(), entry.getProtein(), entry.getCarbs(), entry.getFat());
         }
 
         private static Totals from(DailyMealIntake entry) {

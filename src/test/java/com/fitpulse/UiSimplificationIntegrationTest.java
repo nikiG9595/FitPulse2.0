@@ -384,14 +384,17 @@ class UiSimplificationIntegrationTest {
         String programsPage = mvc.perform(get("/programs").param("goal", "FAT_LOSS").with(user(account.getUsername()).roles("MEMBER")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(programsPage).doesNotContain("fp-goal-shortcuts", "data-program-goal", "В зала", "Моите тренировъчни програми")
-                .contains("<option value=\"FAT_LOSS\" selected=\"selected\"", ">У дома<", ">Във фитнес<", ">Навън<", ">Моите програми<");
+                .contains("<option value=\"FAT_LOSS\" selected=\"selected\"", ">У дома<", ">Във фитнес<", ">Навън<", ">Моите програми<")
+                .contains("class=\"program-navigator-card\"", "Избери мускулна група", "class=\"fp-program-list\"").doesNotContain("fp-program-cover", "library-card");
         String mealPlansPage = mvc.perform(get("/meal-plans").param("goal", "MUSCLE").with(user(account.getUsername()).roles("MEMBER")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(mealPlansPage).doesNotContain("fp-goal-shortcuts");
         String profilePage = mvc.perform(get("/profile").with(user(account.getUsername()).roles("MEMBER")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         assertThat(profilePage).doesNotContain("data-mobile-setting", "href=\"/profile/edit#google-link\"")
-                .containsOnlyOnce("href=\"/profile/foods\"").contains("href=\"/profile/edit#account-settings\"", "profile-tool-wide-only");
+                .containsOnlyOnce("href=\"/profile/foods\"").contains("href=\"/profile/edit#account-settings\"", "Моят прогрес", "Тренировки този месец",
+                        "Моят план", "Активна програма", "Любими", "Настройки", "href=\"/terms\"", "href=\"/privacy\"", "href=\"/cookies\"", "href=\"/support\"");
+        assertThat(profilePage.substring(profilePage.indexOf("<main"), profilePage.indexOf("</main>"))).doesNotContain("href=\"/exercises\"", "href=\"/admin\"");
         assertThat(mvc.perform(get("/profile/edit").with(user(account.getUsername()).roles("MEMBER"))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
                 .contains("id=\"account-settings\"", "id=\"password-settings\"");
@@ -915,12 +918,15 @@ class UiSimplificationIntegrationTest {
         org.mockito.Mockito.when(gyms.reportCount()).thenReturn(0L);assertThat(advice.adminTaskIndicator(admin).getAsBoolean()).isFalse();
     }
 
-    @Test void guestHomeIsALandingPageWithOnlySignInAndThemeInTheTopBar() throws Exception {
+    @Test void guestHomeIsALandingPageWithSignInLanguageAndThemeInTheTopBar() throws Exception {
         String bg = mvc.perform(get("/")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         String bar = bg.substring(bg.indexOf("<nav "), bg.indexOf("</nav>"));
-        assertThat(bar).contains("class=\"container fp-landing-bar\"", "href=\"/login?returnTo=", ">Вход<", "data-theme-toggle")
-                .doesNotContain("/register", "href=\"/about\"", "data-install-fitpulse", "id=\"fitpulse-menu-toggle\"", "id=\"fitpulse-menu\"", "data-language-toggle", "nav-slogan");
+        assertThat(bar).contains("class=\"container fp-landing-bar\"", "href=\"/login?returnTo=", ">Вход<", "data-theme-toggle", "data-language-toggle")
+                .doesNotContain("/register", "href=\"/about\"", "data-install-fitpulse", "id=\"fitpulse-menu-toggle\"", "id=\"fitpulse-menu\"", "nav-slogan");
+        // Phones: the whole photo first, then the title and the button below it; install steps are marked per system.
+        assertThat(bg.indexOf("fp-landing-hero-image")).isLessThan(bg.indexOf("id=\"landing-title\""));
+        assertThat(bg).contains("data-platform=\"ios\"", "data-platform=\"android\"").doesNotContain("fp-landing-language");
         assertThat(bg).contains("Програми за дома и фитнеса, хранителен режим със заменки и проследяване на прогреса — безплатно.",
                         "Безплатна бета версия", "Какво получаваш", "Как работи", "Фитнеси в Русе", "href=\"/gyms?city=ruse\"",
                         "Безплатно ли е?", "Трябва ли ми фитнес?", "За начинаещи ли е?", "Инсталирай на телефона", "iPhone", "Android",

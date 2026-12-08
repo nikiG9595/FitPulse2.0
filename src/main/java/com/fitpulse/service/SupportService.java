@@ -19,7 +19,8 @@ public class SupportService {
     private static final Logger LOG=LoggerFactory.getLogger(SupportService.class);
     private final SupportMessageRepository messages;
     private final SupportImageStorage storage;
-    public SupportService(SupportMessageRepository messages,SupportImageStorage storage){this.messages=messages;this.storage=storage;}
+    private final SupportNotifier notifier;
+    public SupportService(SupportMessageRepository messages,SupportImageStorage storage,SupportNotifier notifier){this.messages=messages;this.storage=storage;this.notifier=notifier;}
     @Transactional(rollbackFor=IOException.class)
     public void submit(SupportForm form,MultipartFile photo) throws IOException {
         String key=storage.store(photo);
@@ -28,7 +29,12 @@ public class SupportService {
                 if(status!=STATUS_COMMITTED) try {storage.delete(key);} catch(IOException e){LOG.error("Cannot clean up rolled-back support attachment {}",key,e);}
             }
         });
-        messages.save(new SupportMessage(form.getCategory(),form.getSubject(),form.getDescription(),form.getReplyEmail(),key));
+        var saved=messages.save(new SupportMessage(form.getCategory(),form.getSubject(),form.getDescription(),form.getReplyEmail(),key));
+        // Email the support address only once the message is really stored.
+        if(TransactionSynchronizationManager.isSynchronizationActive()) TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){
+            @Override public void afterCommit(){notifier.newMessage(saved);}
+        });
+        else notifier.newMessage(saved);
     }
     @Transactional(readOnly=true)
     public Page<SupportMessage> list(SupportCategory category,SupportStatus status,int page) {

@@ -91,6 +91,11 @@
             event.preventDefault();
             return;
         }
+        if (form.matches('[data-intake-post]')) {
+            event.preventDefault();
+            refresh(form);
+            return;
+        }
         if (!form.matches('[data-intake-select]')) return;
         event.preventDefault();
         historyPlan = '';
@@ -115,6 +120,8 @@
             portion.querySelector('summary')?.focus({preventScroll: true});
         }
     }
+    // Saved from the "+ Добави извън режима" dialog.
+    host.addEventListener('fitpulse:intake-changed', () => refresh());
     host.addEventListener('fitpulse:meal-replaced', event => {
         mealToReopen = event.detail;
         void refreshReplacedMeal();

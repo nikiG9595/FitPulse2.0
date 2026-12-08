@@ -95,7 +95,7 @@
             <svg th:replace="~{fragments/icons :: icon('download')}"></svg><span>[[#{landing.install.button}]]</span>
         </button>
         <div class="fp-landing-platforms">
-            <div>
+            <div data-platform="ios">
                 <h3>iPhone</h3>
                 <ol>
                     <li>[[#{mobile.install.safari}]]</li>
@@ -104,7 +104,7 @@
                     <li>[[#{mobile.install.add}]]</li>
                 </ol>
             </div>
-            <div>
+            <div data-platform="android">
                 <h3>Android</h3>
                 <ol>
                     <li>[[#{landing.install.android.chrome}]]</li>
@@ -113,7 +113,6 @@
                 </ol>
             </div>
         </div>
-        <p class="fp-landing-language"><button th:replace="~{fragments/nav :: languageToggle}"></button><span>[[#{landing.language}]]</span></p>
     </section>
 </main>
 
@@ -162,7 +161,9 @@
 </main>
 <script th:if="${homeMember != null}" th:src="@{/js/meal-replacement.js}" defer></script>
 <script th:if="${homeMember != null}" th:src="@{/js/daily-intake.js}" defer></script>
+<script th:if="${homeMember != null}" th:src="@{/js/off-plan.js}" defer></script>
 <th:block th:if="${homeMember != null}"><div th:replace="~{fragments/replacement-dialog :: sheet}"></div></th:block>
+<th:block th:if="${homeMember != null}"><dialog th:replace="~{fragments/off-plan :: dialog}"></dialog></th:block>
 <div th:replace="~{fragments/footer :: footer(true)}"></div>
 </body>
 </html>

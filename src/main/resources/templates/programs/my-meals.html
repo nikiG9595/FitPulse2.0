@@ -20,4 +20,5 @@
         <button type="button" class="btn btn-outline-light" data-intake-retry hidden>[[#{mobile.intake.retry}]]</button>
     </div>
 <div th:replace="~{fragments/replacement-dialog :: sheet}"></div>
-</main><script th:src="@{/js/meal-replacement.js}" defer></script><script th:src="@{/js/daily-intake.js}" defer></script><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>
+<dialog th:replace="~{fragments/off-plan :: dialog}"></dialog>
+</main><script th:src="@{/js/meal-replacement.js}" defer></script><script th:src="@{/js/off-plan.js}" defer></script><script th:src="@{/js/daily-intake.js}" defer></script><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

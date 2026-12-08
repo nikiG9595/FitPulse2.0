@@ -5,6 +5,7 @@
         <a class="navbar-brand" th:href="@{/}">Fit<span>Pulse</span></a>
         <div class="fp-landing-bar-actions">
             <a class="fp-landing-login" th:href="@{/login(returnTo=${authReturnTo})}">[[#{nav.login}]]</a>
+            <button th:replace="~{fragments/nav :: languageToggle}"></button>
             <button th:replace="~{fragments/nav :: themeToggle}"></button>
         </div>
     </div>

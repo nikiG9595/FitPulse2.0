@@ -6,6 +6,14 @@
         });
     }
 
+    // Install steps on the landing page show only the current phone's system (both on a computer).
+    const agent = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) {
+        document.documentElement.dataset.device = 'ios';
+    } else if (/Android/.test(agent)) {
+        document.documentElement.dataset.device = 'android';
+    }
+
     const mobile = matchMedia('(max-width: 767px)');
     const standalone = matchMedia('(display-mode: standalone)');
     const isStandalone = () => standalone.matches || navigator.standalone === true;

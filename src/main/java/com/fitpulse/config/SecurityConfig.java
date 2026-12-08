@@ -47,7 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/gyms/*/favorite", "/gyms/*/review", "/reviews/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/gyms", "/gyms/**", "/js/weekly-menu.js", "/js/program-accordion.js").permitAll()
                         .requestMatchers(HttpMethod.HEAD, "/gyms", "/gyms/**").permitAll()
-                        .requestMatchers("/", "/login", "/register", "/register/google", "/js/account.js", "/css/**", "/images/**", "/exercises/**", "/js/anatomy.js", "/js/navigation.js", "/js/theme.js", "/js/language.js", "/users/**", "/trainers", "/trainers/*").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/register/google", "/js/account.js", "/js/vendor/**", "/css/**", "/images/**", "/exercises/**", "/js/anatomy.js", "/js/navigation.js", "/js/theme.js", "/js/language.js", "/users/**", "/trainers", "/trainers/*").permitAll()
                         .requestMatchers("/progress/**").hasAnyRole("MEMBER", "ADMIN")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
