@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(#{replacement.title})}"></head>
+<body class="page-bg">
+<div th:replace="~{fragments/nav :: nav}"></div>
+<main class="container page module-page">
+    <a class="back-link" th:href="@{/meal-plans/my/{id}(id=${planId})}">[[#{ui.my.meal.plan}]]</a>
+    <section class="replacement-content" th:fragment="content"
+             th:with="action=${itemIndex == null} ? @{/meal-plans/my/{id}/meal-replacements(id=${planId})} : @{/meal-plans/my/{id}/substitutions(id=${planId})}">
+        <h2 id="replacement-title" th:text="${itemIndex == null ? #messages.msg('ui.replace.meal') : #messages.msg('replacement.product')}"></h2>
+        <p class="replacement-original">
+            <strong th:text="${@uiText.catalog(preview.ingredient == null ? preview.original.name : preview.ingredient.name)}"></strong>
+            <span th:if="${preview.ingredient != null}" th:text="${@uiText.quantity(preview.ingredient)}"></span>
+            <time th:datetime="${preview.date}" th:text="${#temporals.format(preview.date, 'd MMMM yyyy', #locale)}"></time>
+        </p>
+        <p th:if="${preview.eaten}" role="status">[[#{replacement.eaten}]]</p>
+        <th:block th:unless="${preview.eaten}">
+            <form class="replacement-search" th:action="${action}" method="get" data-replacement-search>
+                <input type="hidden" name="date" th:value="${preview.date}">
+                <input type="hidden" name="meal" th:value="${mealIndex}">
+                <input th:if="${itemIndex != null}" type="hidden" name="item" th:value="${itemIndex}">
+                <input class="form-control" type="search" name="q" th:value="${q}" maxlength="150" th:aria-label="#{replacement.search}" th:placeholder="#{replacement.search}">
+                <button type="submit" class="btn btn-outline-dark">[[#{ui.search}]]</button>
+            </form>
+            <p class="replacement-note">[[#{replacement.composition}]]</p>
+            <th:block th:if="${preview.restore != null}">
+                <div th:replace="~{fragments/replacement-options :: choice(${preview.restore}, true, ${action})}"></div>
+            </th:block>
+            <p th:if="${#lists.isEmpty(preview.options)}" role="status">[[#{replacement.empty}]]</p>
+            <th:block th:each="option : ${preview.options}">
+                <div th:replace="~{fragments/replacement-options :: choice(${option}, false, ${action})}"></div>
+            </th:block>
+        </th:block>
+    </section>
+</main>
+<div th:replace="~{fragments/footer :: footer(false)}"></div>
+</body>
+</html>
+

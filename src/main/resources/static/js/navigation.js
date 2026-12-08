@@ -25,7 +25,7 @@
         layout.classList.toggle('slogan-inline', 2 * Math.max(identity.getBoundingClientRect().width, width) + slogan.getBoundingClientRect().width + 32 <= layout.clientWidth);
         document.documentElement.style.setProperty('--fitpulse-header-height',Math.ceil(nav.getBoundingClientRect().height)+'px');
     }
-    const observer = new ResizeObserver(align); [layout,identity,menu,actions,slogan].forEach(e => observer.observe(e));
+    const observer = new ResizeObserver(align); [nav,layout,identity,menu,actions,slogan].forEach(e => observer.observe(e));
     document.fonts.ready.then(align); align();
     const items = () => [...menu.querySelectorAll('a,button')].filter(e => e.getClientRects().length && !e.disabled);
     function open(value, focus) {
@@ -53,7 +53,13 @@
     const path=window.location.pathname.replace(/\/$/,''), profile=menu.querySelector('[data-profile-link]');
     const root=profile?new URL(profile.href).pathname.replace(/\/profile\/?$/,''):'';
     const personal=profile&&['/profile','/dashboard','/journal','/calendar','/progress','/training-sessions'].some(part=>path===root+part||path.startsWith(root+part+'/'));
-    menu.querySelectorAll('a.nav-link').forEach(link=>{const target=new URL(link.href).pathname.replace(/\/$/,'');const active=personal?link===profile:path===target||path.startsWith(target+'/')||(target===root+'/programs'&&path.startsWith(root+'/exercises'));if(active)link.setAttribute('aria-current','page');});
+    // Mark only the closest item: the longest matching path. Exercises fall back to "programs" only without their own item.
+    const links=[...menu.querySelectorAll('a.nav-link')];
+    let best=null, bestLength=-1;
+    if(personal)best=profile;
+    else links.forEach(link=>{const target=new URL(link.href).pathname.replace(/\/$/,'');if((path===target||path.startsWith(target+'/'))&&target.length>bestLength){best=link;bestLength=target.length;}});
+    if(!best&&path.startsWith(root+'/exercises'))best=links.find(link=>new URL(link.href).pathname.replace(/\/$/,'')===root+'/programs')||null;
+    if(best)best.setAttribute('aria-current','page');
 })();
 
 (() => {
@@ -63,3 +69,9 @@
     setTimeout(()=>toast.classList.add('is-leaving'),3600);
     setTimeout(()=>toast.remove(),4000);
 })();
+
+// Shared pager: choosing a page in "Страница [N ▾] от M" opens it straight away.
+document.addEventListener('change', event => {
+    const select = event.target.closest && event.target.closest('[data-pager-select]');
+    if (select && select.form) select.form.submit();
+});

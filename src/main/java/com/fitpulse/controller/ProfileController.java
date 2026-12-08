@@ -20,10 +20,13 @@ public class ProfileController {
     private final UserRepository userRepository;
     private final FavoriteGymRepository favoriteGymRepository;
     private final ProgressRecordRepository progressRecordRepository;
+    private final com.fitpulse.service.ProfileOverviewService overviewService;
 
     public ProfileController(UserService userService, UserRepository userRepository,
                              FavoriteGymRepository favoriteGymRepository,
-                             ProgressRecordRepository progressRecordRepository) {
+                             ProgressRecordRepository progressRecordRepository,
+                             com.fitpulse.service.ProfileOverviewService overviewService) {
+        this.overviewService = overviewService;
         this.userService = userService;
         this.userRepository = userRepository;
         this.favoriteGymRepository = favoriteGymRepository;
@@ -44,6 +47,8 @@ public class ProfileController {
         model.addAttribute("profileComplete",storedProfile.getSex()!=null && storedProfile.getBirthDate()!=null && storedProfile.getHeight()!=null && storedProfile.getWeight()!=null);
         model.addAttribute("user", userService.getCurrentUser());
         model.addAttribute("favorites", favoriteGymRepository.findAllByUserOrderByCreatedAtDesc(userService.getCurrentUser()));
+        var overview = overviewService.overview();
+        model.addAttribute("overview", overview == null ? com.fitpulse.service.ProfileOverviewService.Overview.empty() : overview);
         return "profile";
     }
 

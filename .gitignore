@@ -48,3 +48,9 @@ __pycache__/
 
 # Generated metadata reports; source catalogs and required images stay tracked
 /docs/exercise-video-duration-review.json
+
+# Local task report written by Claude after each task
+/report.md
+
+# USDA FoodData Central raw download (tools/UsdaFoodImport.java reads it; the generated migration is tracked)
+/tools/usda/raw/

@@ -1,0 +1,113 @@
+.replacement-content { width: min(100%, 740px); margin-inline: auto; }
+.replacement-content h2 { margin: 0 0 8px; font-size: clamp(1.3rem, 5vw, 1.65rem); }
+.replacement-original { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.replacement-original time, .replacement-note { color: var(--fp-muted); font-size: .86rem; }
+.replacement-search { display: flex; gap: 8px; margin-bottom: 8px; }
+.replacement-search input { min-width: 0; }
+.replacement-option { border: 1px solid var(--fp-border); border-radius: 14px; margin-bottom: 8px; background: var(--fp-surface); }
+.replacement-option > summary { display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 8px 12px; }
+.replacement-option > summary::-webkit-details-marker { display: none; }
+.replacement-option > summary::after { content: ''; margin-inline-start: auto; width: 8px; height: 8px; border-right: 2px solid var(--fp-accent-hover); border-bottom: 2px solid var(--fp-accent-hover); transform: rotate(45deg); }
+.replacement-option[open] > summary::after { transform: rotate(225deg); }
+.replacement-option summary img { flex: none; object-fit: cover; border-radius: 9px; }
+.replacement-option small { display: block; color: var(--fp-muted); }
+.replacement-option-body { padding: 0 12px 12px; }
+.replacement-option-body h3 { margin: 12px 0 4px; font-size: 1rem; }
+.replacement-comparison { width: 100%; margin: 8px 0; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.replacement-comparison th, .replacement-comparison td { padding-block: 5px; border-bottom: 1px solid var(--fp-border); }
+.replacement-comparison :is(th, td):not(:first-child) { text-align: end; }
+.replacement-comparison tbody th { font-weight: 400; }
+.replacement-comparison tbody td:nth-child(3) { font-weight: 700; color: var(--fp-accent-hover); }
+.replacement-portions { list-style: none; padding: 0; margin: 0 0 12px; }
+.replacement-portions li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--fp-border); font-size: .88rem; }
+.replacement-portions li > span:last-child { flex: none; text-align: end; }
+.replacement-portions del { display: block; color: var(--fp-muted); }
+.replacement-scopes { display: flex; flex-wrap: wrap; gap: 0 14px; margin-bottom: 8px; }
+.replacement-scopes legend { margin: 0; font-size: .85rem; font-weight: 700; }
+.replacement-scopes label { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: .88rem; cursor: pointer; }
+.replacement-scopes input { accent-color: var(--fp-accent); }
+.replacement-recurring { margin-bottom: 10px; border-block: 1px solid var(--fp-border); }
+.replacement-recurring summary { padding-block: 10px; color: var(--fp-accent-hover); font-size: .88rem; }
+.replacement-swap .ui-icon { width: 18px; height: 18px; }
+
+/* Compact card: values with the change in brackets; only changes above 5% are coloured. */
+.replacement-delta { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.replacement-delta > b { font-weight: 700; color: var(--fp-text); }
+.replacement-delta-change { color: var(--fp-muted); }
+.replacement-delta.is-off .replacement-delta-change { color: var(--fp-warning); font-weight: 700; }
+.replacement-option .replacement-glance { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 2px; }
+.replacement-macros { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 8px; font-size: .9rem; }
+.replacement-day { margin: 0 0 10px; font-size: .9rem; font-weight: 600; }
+.replacement-day.is-ok { color: var(--fp-success); }
+.replacement-day.is-off { color: var(--fp-warning); }
+.replacement-option-body form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.replacement-option-body form .replacement-scopes { margin: 0; padding: 0; border: 0; }
+.replacement-option-body form > button { margin-inline-start: auto; min-width: 120px; }
+.replacement-more { margin-top: 10px; border-top: 1px solid var(--fp-border); }
+.replacement-more > summary { display: flex; align-items: center; min-height: 44px; color: var(--fp-accent-hover); font-size: .88rem; font-weight: 600; cursor: pointer; }
+
+@media (max-width: 767px) {
+    :root body .replacement-dialog {
+        position: fixed;
+        inset: auto 0 0;
+        width: min(100%, 580px);
+        max-width: none;
+        max-height: 90dvh;
+        margin: 0 auto;
+        padding: 8px 14px max(16px, env(safe-area-inset-bottom));
+        border: 1px solid var(--fp-border);
+        border-radius: 22px 22px 0 0;
+        background: linear-gradient(150deg, var(--fp-accent-soft), var(--fp-surface) 143px);
+        color: var(--fp-text);
+        overscroll-behavior: contain;
+        box-shadow: 0 -12px 36px rgb(0 0 0 / 28%);
+    }
+    .replacement-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+    .replacement-dialog[open] { animation: replacement-slide-in 180ms ease-out both; }
+    .replacement-dialog.is-closing { animation: replacement-slide-out 160ms ease-in both; pointer-events: none; }
+    .replacement-dialog > header { position: sticky; top: 0; display: flex; justify-content: flex-end; z-index: 1; }
+    .replacement-close, .fp-intake .replacement-swap, .interactive-menu .replacement-swap {
+        display: inline-grid;
+        place-items: center;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 12px;
+        background: var(--fp-field);
+        color: var(--fp-accent-hover);
+        border: 1px solid var(--fp-border);
+        text-decoration: none;
+    }
+    .replacement-feedback { color: var(--fp-text); margin: 4px 0; }
+    .fp-intake-portion li > :first-child { flex: 1; }
+    .fp-intake-portion li > :nth-child(2) { flex: none; }
+    .fp-intake-portion .replacement-meal-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--fp-accent-hover); font-weight: 650; font-size: .85rem; }
+    .replacement-swap:focus-visible, .replacement-close:focus-visible { outline: 2px solid var(--fp-accent); outline-offset: 2px; }
+    .replacement-option-body form > button { min-height: 44px; }
+    .replacement-macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: .78rem; }
+    .replacement-macros .replacement-delta { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; background: var(--fp-field); white-space: normal; text-align: center; line-height: 1.25; }
+    .replacement-macros .replacement-delta > b { font-size: .95rem; }
+    .replacement-option-body form > button { flex: 1 1 100%; margin-inline-start: 0; }
+}
+
+@keyframes replacement-slide-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes replacement-slide-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+    .replacement-dialog[open] { animation: none; }
+}
+
+
+/* "Не ям" – foods the user does not eat */
+.excluded-foods { width: min(100%, 860px); margin-inline: auto; }
+.excluded-foods h1 { font-size: clamp(1.5rem, 5vw, 2rem); margin: 8px 0; }
+.excluded-foods-group { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--fp-border); border-radius: 14px; background: var(--fp-surface); }
+.excluded-foods-group legend { float: none; width: auto; margin: 0 0 6px; padding: 0; font-size: 1rem; font-weight: 700; }
+.excluded-foods-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 14px; }
+.excluded-foods-options label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: .92rem; cursor: pointer; }
+.excluded-foods-options input { flex: none; width: 18px; height: 18px; accent-color: var(--fp-accent); }
+.excluded-foods-actions { position: sticky; bottom: 0; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fp-bg, var(--fp-surface)) 30%); }
+@media (max-width: 767px) {
+    .excluded-foods-options { grid-template-columns: 1fr 1fr; }
+    .excluded-foods-options label { min-height: 44px; }
+    .excluded-foods-actions .btn { width: 100%; min-height: 48px; }
+    body:has(.fp-mobile-tabs) .excluded-foods-actions { bottom: calc(var(--fp-tab-height) + env(safe-area-inset-bottom)); }
+}

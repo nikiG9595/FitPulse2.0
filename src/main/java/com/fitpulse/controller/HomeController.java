@@ -35,7 +35,6 @@ public class HomeController {
         model.addAttribute("user", userService.getCurrentUser());
 
         model.addAttribute("upcoming", wellness.upcoming());
-        model.addAttribute("reminders", wellness.reminders());
         model.addAttribute("programs", wellness.myPrograms().stream().filter(p -> p.isActive()).toList());
         model.addAttribute("mealPlans", wellness.myMeals());
         return "dashboard";

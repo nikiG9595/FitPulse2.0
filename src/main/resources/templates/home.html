@@ -1,63 +1,169 @@
 <!doctype html>
 <html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/head :: head('FitPulse 2.0')}"></head>
-<body class="home-page" th:classappend="${homeMember != null ? 'fp-member-home' : ''}">
-<div th:replace="~{fragments/nav :: nav(homeNavigation=true)}"></div>
-<main class="home-layout">
-    <section class="home-hero" aria-labelledby="home-slogan">
-        <picture class="home-hero-visual">
-            <source th:if="${homeMember != null}" media="(max-width: 767px)" th:srcset="@{/images/pwa/fitness-hero.jpg}">
-            <img th:src="@{/css/images/HomePage.png}" src="/css/images/HomePage.png"
-                 th:alt="#{ui.a.man.and.a.woman.train.with.2}" width="1672" height="941" fetchpriority="high">
-        </picture>
-        <div class="home-hero-content">
-            <div class="home-hero-actions">
-                <a class="btn btn-pulse" sec:authorize="isAnonymous()" th:href="@{/register(returnTo='/profile')}" data-fixed-return>[[#{ui.get.started}]]</a>
-                <a class="btn btn-pulse" sec:authorize="isAuthenticated()" th:href="@{/profile}">[[#{ui.get.started}]]</a>
-                <a class="btn btn-outline-light" th:href="@{/about}">[[#{ui.learn.more}]]</a>
+<body class="home-page" th:classappend="${homeMember != null ? 'fp-member-home' : 'fp-landing-page'}">
+<div th:replace="~{fragments/nav :: nav(homeNavigation=${homeMember == null})}"></div>
+<main class="fp-landing" th:if="${homeMember == null}">
+    <section class="fp-landing-hero" aria-labelledby="landing-title">
+        <img class="fp-landing-hero-image" th:src="@{/css/images/HomePage.png}" src="/css/images/HomePage.png"
+             th:alt="#{ui.a.man.and.a.woman.train.with.2}" width="1672" height="941" fetchpriority="high">
+        <div class="fp-landing-hero-content">
+            <h1 id="landing-title">[[#{landing.title}]]</h1>
+            <p class="fp-landing-lead">[[#{landing.subtitle}]]</p>
+            <a class="btn btn-pulse fp-landing-cta" th:href="@{/register(returnTo='/profile')}" data-fixed-return>[[#{landing.start}]]</a>
+            <p class="fp-landing-beta"><span aria-hidden="true"></span>[[#{landing.beta}]]</p>
+        </div>
+    </section>
+
+    <section class="fp-landing-section" aria-labelledby="landing-features">
+        <h2 id="landing-features">[[#{landing.features.title}]]</h2>
+        <ul class="fp-landing-features">
+            <li>
+                <span class="fp-landing-icon"><svg th:replace="~{fragments/icons :: icon('dumbbell')}"></svg></span>
+                <h3>[[#{landing.feature.training.title}]]</h3>
+                <p>[[#{landing.feature.training.text}]]</p>
+            </li>
+            <li>
+                <span class="fp-landing-icon"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg></span>
+                <h3>[[#{landing.feature.nutrition.title}]]</h3>
+                <p>[[#{landing.feature.nutrition.text}]]</p>
+            </li>
+            <li>
+                <span class="fp-landing-icon"><svg th:replace="~{fragments/icons :: icon('progress')}"></svg></span>
+                <h3>[[#{landing.feature.progress.title}]]</h3>
+                <p>[[#{landing.feature.progress.text}]]</p>
+            </li>
+        </ul>
+    </section>
+
+    <section class="fp-landing-section" aria-labelledby="landing-steps">
+        <h2 id="landing-steps">[[#{landing.steps.title}]]</h2>
+        <ol class="fp-landing-steps">
+            <li><h3>[[#{landing.step.1.title}]]</h3><p>[[#{landing.step.1.text}]]</p></li>
+            <li><h3>[[#{landing.step.2.title}]]</h3><p>[[#{landing.step.2.text}]]</p></li>
+            <li><h3>[[#{landing.step.3.title}]]</h3><p>[[#{landing.step.3.text}]]</p></li>
+        </ol>
+    </section>
+
+    <section class="fp-landing-section" aria-labelledby="landing-screens">
+        <h2 id="landing-screens">[[#{landing.screens.title}]]</h2>
+        <ul class="fp-landing-screens">
+            <li>
+                <div class="fp-phone"><img th:src="@{/images/landing/screen-today.webp}" th:alt="#{landing.screen.today.alt}" width="390" height="760" loading="lazy"></div>
+                <p>[[#{landing.screen.today}]]</p>
+            </li>
+            <li>
+                <div class="fp-phone"><img th:src="@{/images/landing/screen-training.webp}" th:alt="#{landing.screen.training.alt}" width="390" height="760" loading="lazy"></div>
+                <p>[[#{landing.screen.training}]]</p>
+            </li>
+            <li>
+                <div class="fp-phone"><img th:src="@{/images/landing/screen-nutrition.webp}" th:alt="#{landing.screen.nutrition.alt}" width="390" height="760" loading="lazy"></div>
+                <p>[[#{landing.screen.nutrition}]]</p>
+            </li>
+        </ul>
+    </section>
+
+    <section class="fp-landing-section fp-landing-gyms" aria-labelledby="landing-gyms">
+        <img th:src="@{/images/gyms/atlet-fitness-ruse-01.webp}" alt="" width="640" height="400" loading="lazy">
+        <div>
+            <h2 id="landing-gyms">[[#{landing.gyms.title}]]</h2>
+            <p>[[#{landing.gyms.text}]]</p>
+            <a class="fp-landing-link" th:href="@{/gyms(city='ruse')}">[[#{landing.gyms.link}]]<svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+        </div>
+    </section>
+
+    <section class="fp-landing-section" aria-labelledby="landing-faq">
+        <h2 id="landing-faq">[[#{landing.faq.title}]]</h2>
+        <div class="fp-landing-faq">
+            <details><summary>[[#{landing.faq.free.q}]]</summary><p>[[#{landing.faq.free.a}]]</p></details>
+            <details><summary>[[#{landing.faq.gym.q}]]</summary><p>[[#{landing.faq.gym.a}]]</p></details>
+            <details><summary>[[#{landing.faq.beginners.q}]]</summary><p>[[#{landing.faq.beginners.a}]]</p></details>
+        </div>
+    </section>
+
+    <section class="fp-landing-section fp-landing-final" aria-labelledby="landing-final">
+        <h2 id="landing-final">[[#{landing.final.title}]]</h2>
+        <p>[[#{landing.final.text}]]</p>
+        <a class="btn btn-pulse fp-landing-cta" th:href="@{/register(returnTo='/profile')}" data-fixed-return>[[#{landing.start}]]</a>
+    </section>
+
+    <section class="fp-landing-section fp-landing-install" aria-labelledby="landing-install">
+        <h2 id="landing-install">[[#{landing.install.title}]]</h2>
+        <p>[[#{landing.install.text}]]</p>
+        <button type="button" class="btn btn-outline-light fp-landing-install-button" data-install-fitpulse
+                aria-haspopup="dialog" aria-controls="fp-install-dialog" hidden>
+            <svg th:replace="~{fragments/icons :: icon('download')}"></svg><span>[[#{landing.install.button}]]</span>
+        </button>
+        <div class="fp-landing-platforms">
+            <div data-platform="ios">
+                <h3>iPhone</h3>
+                <ol>
+                    <li>[[#{mobile.install.safari}]]</li>
+                    <li>[[#{mobile.install.share}]]</li>
+                    <li>[[#{mobile.install.home.screen}]]</li>
+                    <li>[[#{mobile.install.add}]]</li>
+                </ol>
             </div>
-            <div class="fp-install-home fp-mobile-only" sec:authorize="isAnonymous()">
-                <button th:replace="~{fragments/pwa-install :: button}"></button>
+            <div data-platform="android">
+                <h3>Android</h3>
+                <ol>
+                    <li>[[#{landing.install.android.chrome}]]</li>
+                    <li>[[#{mobile.install.menu}]]</li>
+                    <li>[[#{mobile.install.menu.option}]]</li>
+                </ol>
             </div>
         </div>
     </section>
 </main>
-<main class="fp-mobile-only fp-mobile-home" th:if="${homeMember != null}">
-    <header class="fp-home-welcome">
+
+<!-- "Днес": the member dashboard on every screen size. -->
+<main class="fp-today" th:if="${homeMember != null}">
+    <header class="fp-today-header">
+        <p class="fp-today-date" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, d MMMM', #locale)}"></p>
         <h1 th:text="#{mobile.greeting(${#strings.isEmpty(homeMember.displayName) ? homeMember.username : homeMember.displayName})}"></h1>
         <p>[[#{mobile.motivation}]]</p>
     </header>
-    <section class="fp-home-hero">
-        <h2>[[#{mobile.hero.title}]]</h2>
-        <div class="fp-hero-actions">
-            <a class="btn btn-pulse" th:href="@{/programs}">[[#{mobile.hero.action}]] <svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-            <button th:replace="~{fragments/pwa-install :: button}"></button>
+
+    <div class="fp-today-grid">
+        <div class="fp-today-main fp-intake-host" th:data-intake-url="@{/meal-plans/intake}" data-intake-everywhere>
+            <div data-intake-content></div>
+            <p class="fp-intake-note" data-intake-status role="status" hidden>[[#{mobile.intake.error}]]</p>
+            <button type="button" class="btn btn-outline-light" data-intake-retry hidden>[[#{mobile.intake.retry}]]</button>
         </div>
-    </section>
-    <div class="fp-home-shortcuts">
-        <a th:href="@{/programs}">
-            <span class="fp-shortcut-top"><svg th:replace="~{fragments/icons :: icon('dumbbell')}"></svg><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></span>
-            <strong>[[#{ui.training.programs}]]</strong><span>[[#{mobile.training.description}]]</span>
-        </a>
-        <a th:href="@{/meal-plans}">
-            <span class="fp-shortcut-top"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></span>
-            <strong>[[#{nav.meals}]]</strong><span>[[#{mobile.nutrition.description}]]</span>
-        </a>
+
+        <aside class="fp-today-side">
+            <section class="fp-home-progress" th:data-progress-url="@{/progress/data(period='90')}" data-progress-everywhere>
+                <div class="fp-progress-title">
+                    <svg th:replace="~{fragments/icons :: icon('progress')}"></svg><h2>[[#{nav.progress}]]</h2>
+                    <a th:href="@{/progress}" th:aria-label="#{ui.view.progress}"><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
+                </div>
+                <p data-progress-status aria-live="polite">[[#{mobile.progress.caption}]]</p>
+                <dl data-progress-values hidden>
+                    <div data-progress-weight hidden><dt>[[#{mobile.latest.weight}]]</dt><dd></dd></div>
+                    <div data-progress-workouts hidden><dt>[[#{mobile.completed.workouts}]]</dt><dd></dd></div>
+                    <div data-progress-measurements hidden><dt>[[#{mobile.measurements}]]</dt><dd></dd></div>
+                </dl>
+                <svg data-progress-trend class="fp-home-trend" viewBox="0 0 120 34" aria-hidden="true" hidden><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+                <p data-progress-empty hidden>[[#{mobile.progress.empty}]]</p>
+            </section>
+            <div class="fp-home-shortcuts">
+                <a th:href="@{/programs/my}">
+                    <span class="fp-shortcut-top"><svg th:replace="~{fragments/icons :: icon('dumbbell')}"></svg><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></span>
+                    <strong>[[#{ui.my.workouts}]]</strong><span>[[#{mobile.training.description}]]</span>
+                </a>
+                <a th:href="@{/meal-plans/my}">
+                    <span class="fp-shortcut-top"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></span>
+                    <strong>[[#{ui.my.meal.plan}]]</strong><span>[[#{mobile.nutrition.description}]]</span>
+                </a>
+            </div>
+        </aside>
     </div>
-    <section class="fp-home-progress" th:data-progress-url="@{/progress/data(period='90')}">
-        <div class="fp-progress-title">
-            <svg th:replace="~{fragments/icons :: icon('progress')}"></svg><h2>[[#{nav.progress}]]</h2>
-            <a th:href="@{/progress}" th:aria-label="#{ui.view.progress}"><svg th:replace="~{fragments/icons :: icon('arrow')}"></svg></a>
-        </div>
-        <p data-progress-status aria-live="polite">[[#{mobile.progress.caption}]]</p>
-        <dl data-progress-values hidden>
-            <div data-progress-weight hidden><dt>[[#{mobile.latest.weight}]]</dt><dd></dd></div>
-            <div data-progress-workouts hidden><dt>[[#{mobile.completed.workouts}]]</dt><dd></dd></div>
-            <div data-progress-measurements hidden><dt>[[#{mobile.measurements}]]</dt><dd></dd></div>
-        </dl>
-        <p data-progress-empty hidden>[[#{mobile.progress.empty}]]</p>
-    </section>
 </main>
+<script th:if="${homeMember != null}" th:src="@{/js/meal-replacement.js}" defer></script>
+<script th:if="${homeMember != null}" th:src="@{/js/daily-intake.js}" defer></script>
+<script th:if="${homeMember != null}" th:src="@{/js/off-plan.js}" defer></script>
+<th:block th:if="${homeMember != null}"><div th:replace="~{fragments/replacement-dialog :: sheet}"></div></th:block>
+<th:block th:if="${homeMember != null}"><dialog th:replace="~{fragments/off-plan :: dialog}"></dialog></th:block>
 <div th:replace="~{fragments/footer :: footer(true)}"></div>
 </body>
 </html>

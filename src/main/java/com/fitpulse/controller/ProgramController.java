@@ -23,6 +23,8 @@ public class ProgramController {
     @org.springframework.beans.factory.annotation.Autowired
     private com.fitpulse.service.ExerciseVideos exerciseVideos;
     @org.springframework.beans.factory.annotation.Autowired
+    private com.fitpulse.service.FoodExclusionService foodExclusions;
+    @org.springframework.beans.factory.annotation.Autowired
     private com.fitpulse.service.UserService personalizationUsers;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -65,7 +67,7 @@ public class ProgramController {
     @PostMapping("/meal-plans/my/{id}/remove")
     public String removeMeal(@PathVariable Long id, org.springframework.web.servlet.mvc.support.RedirectAttributes flash) {
         service.removeMeal(id);
-        flash.addFlashAttribute("success", "Личният режим, редакциите и списъкът му за пазаруване са окончателно изтрити.");
+        flash.addFlashAttribute("success", "Хранителният режим е прекратен. Историята на дневния прием е запазена.");
         return "redirect:/meal-plans/my";
     }
 
@@ -295,6 +297,12 @@ public class ProgramController {
                 Long copiedId = service.copyMeal(id, draft.preview());
                 session.setAttribute(MEAL_DRAFT, new MealDraft(draft.user(), id, inputKey, draft.token(), draft.preview(), copiedId));
                 flash.addFlashAttribute("success", "Личният режим е добавен с показаните персонализирани грамажи и реалните хранителни стойности.");
+                // Foods on the "Не ям" list are swapped right away in the new plan.
+                var avoided = foodExclusions.reapply();
+                if (avoided.changedMeals() > 0 || !avoided.unresolved().isEmpty()) {
+                    flash.addFlashAttribute("exclusionChanged", avoided.changedMeals());
+                    flash.addFlashAttribute("exclusionUnresolved", avoided.unresolved());
+                }
                 return "redirect:/meal-plans/my/" + copiedId;
             } catch (com.fitpulse.exception.FitPulseException e) {
                 session.removeAttribute(MEAL_DRAFT);

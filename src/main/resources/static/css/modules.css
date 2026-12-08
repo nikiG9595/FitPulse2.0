@@ -31,7 +31,6 @@
 .module-panel h2:not(:first-child) { margin-top:26px }
 .module-panel a:not(.btn),.module-panel .link-pulse { color:#ff9b6d }
 .module-two-columns { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start }
-.exercise-detail-image { width:min(36%,380px);border-radius:15px }
 .exercise-steps { padding-left:22px;font-size:.9rem;line-height:1.9;color:#bac2cf }
 .exercise-steps li { padding:10px 0 10px 6px;border-bottom:1px solid #ffffff0b }
 .exercise-steps li::marker { color:var(--pulse);font-weight:800 }
@@ -62,11 +61,6 @@
 .chart-metrics strong { color:#e3e8ef }
 .module-muted { color:#8b96a8!important }
 .measurement-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px }
-.measurement-card time { color:#8e99aa;font-size:.75rem }
-.measurement-card h3 { font-size:1.15rem;font-weight:800;margin:12px 0 }
-.measurement-card .btn { font-size:.72rem }
-.compact-history { padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;max-height:180px;overflow:auto }
-.compact-history li { padding:7px 10px;background:#ffffff06;border-radius:8px;color:#a3adbd;font-size:.75rem }
 .interactive-menu { display:grid;gap:16px }
 .interactive-day { padding:0;overflow:hidden;scroll-margin-top:110px }
 .interactive-day > summary { display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;list-style:none;cursor:pointer }
@@ -77,11 +71,7 @@
 .interactive-day .day-macros { flex:1 }
 .interactive-day .day-macros strong { color:#ff9b6d }
 .interactive-day .day-macros span { color:#a8b2c1;background:#ffffff08 }
-.interactive-meals { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 20px 20px }
 .nutrition-meal { min-width:0;background:#232834;border:1px solid #343c4c;border-radius:14px;overflow:hidden }
-.meal-photo { width:100%;height:180px;object-fit:cover;display:block;border-radius:10px }
-.nutrition-meal > .meal-photo { border-radius:0 }
-.nutrition-meal-body { padding:22px }
 .nutrition-meal h3 { font-size:1.12rem;font-weight:800;line-height:1.5;margin:10px 0 }
 .nutrition-meal h4 { font-size:.83rem;font-weight:800;margin-top:22px;color:#e6ebf3 }
 .nutrition-meal p { font-size:.8rem;line-height:1.8 }
@@ -98,18 +88,9 @@
 .interactive-ingredient form .btn { padding:7px;font-size:.63rem }
 .ingredient-swap { color:#ff9b6d;text-underline-offset:3px;font-size:.7rem }
 .unsaved-note { color:#ffb187!important;font-size:.7rem!important;background:#ff763f0c;border-radius:7px;padding:8px;margin-top:12px }
-.module-disclaimer { color:#8c7666;font-size:.78rem;line-height:1.8;margin:20px 0 }
 .meal-catalog-photo { width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:6px }
 .nutrition-catalog .meal-catalog-card { background:#1c202a;border-color:#303643;color:#fff }
-.nutrition-catalog .meal-catalog-card .plan-author { color:#a69a8e!important }
 .nutrition-catalog .meal-catalog-card .btn { border-color:#667082;color:#e6eaf2 }
-.nutrition-original .menu-day,.nutrition-original .menu-method { background:#1c202a;border-color:#303643;color:#e4e8ef }
-.nutrition-original .menu-meal { background:#232834;border-color:#363e4d;color:#e8ebf2 }
-.nutrition-original .day-macros span { background:#ffffff09;color:#9eabbd }
-.nutrition-original .ingredient-list li { border-color:#ffffff0a;color:#c3cbd8 }
-.nutrition-original .ingredient-list b { color:#e2e8f1 }
-.nutrition-original .meal-instructions,.nutrition-original .meal-instructions strong { color:#a0acbf }
-.nutrition-original .menu-meal > h3 { margin-top:16px }
 .shopping-actions { display:flex;gap:10px;flex-wrap:wrap }
 .shopping-days label { margin:0;display:flex;align-items:center;gap:7px;padding:9px 12px;background:#ffffff08;border-radius:9px }
 .shopping-category { color:#ff9b6d;font-size:1rem!important;padding-top:22px;border-top:1px solid #ffffff0c;margin:22px 0 12px!important }
@@ -132,20 +113,17 @@
     .module-heading > a { width:100% }
     .module-filter { grid-template-columns:repeat(2,minmax(0,1fr)) }
     .module-filter > button { grid-column:1/-1 }
-    .module-two-columns,.interactive-meals { grid-template-columns:minmax(0,1fr) }
+    .module-two-columns { grid-template-columns:minmax(0,1fr) }
     .exercise-library-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px }
     .exercise-card img { height:115px }
     .exercise-card-body { padding:15px }
     .exercise-card h2 { font-size:.95rem }
     .exercise-card .btn { font-size:.7rem;padding:9px }
-    .exercise-detail-image { width:100%;max-height:220px;object-fit:cover }
     .module-panel { padding:20px }
     .interactive-day { padding:0 }
     .interactive-day > summary { padding:18px;flex-wrap:wrap;gap:12px }
     .interactive-day > summary .day-macros { width:100%;flex-basis:100%;order:3 }
     .interactive-day > summary::after { margin-left:auto }
-    .interactive-meals { padding:0 12px 12px }
-    .nutrition-meal-body { padding:17px }
     .chart-box { height:245px }
     .shopping-item form { flex-wrap:wrap }
     .shopping-item label { flex-basis:100% }

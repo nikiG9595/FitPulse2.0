@@ -56,6 +56,11 @@ public class UiText {
     }
 
     public String catalog(String source) {
+        String prefix = "Личен вариант на ";
+        if (source != null && source.startsWith(prefix)) {
+            return messages.getMessage("replacement.personal.version",
+                    new Object[]{translate(source.substring(prefix.length()), catalogKeys)}, LocaleContextHolder.getLocale());
+        }
         return translate(source, catalogKeys);
     }
 
@@ -93,10 +98,22 @@ public class UiText {
                 .collect(Collectors.joining(" "));
     }
 
+    /** Approximate edible weight of one piece, for foods people count rather than weigh. */
+    private static final Map<String, Integer> PIECE_GRAMS = Map.of(
+            "food-016", 50,            // Яйца (размер M, без черупка)
+            "food-038", 33,            // Белтъци от яйце
+            "food-final-tortilla", 60, // Пълнозърнеста тортила
+            "food-final-bun", 75);     // Пълнозърнеста питка за бургер
+
+    /** Whole grams; for counted foods the number of pieces first, e.g. "2 бр. (110 г)". */
     public String quantity(WeeklyMenu.Ingredient ingredient) {
-        if (!"en".equals(LocaleContextHolder.getLocale().getLanguage())) return ingredient.getQuantity();
-        String amount = BigDecimal.valueOf(ingredient.grams()).stripTrailingZeros().toPlainString();
-        return amount + messages.getMessage("ui.g", null, Locale.ENGLISH);
+        Locale locale = LocaleContextHolder.getLocale();
+        long grams = Math.round(ingredient.grams());
+        String weight = grams + messages.getMessage("ui.g", null, " г", locale);
+        Integer piece = ingredient.foodCode() == null ? null : PIECE_GRAMS.get(ingredient.foodCode());
+        if (piece == null || grams <= 0) return weight;
+        long pieces = Math.max(1, Math.round((double) grams / piece));
+        return pieces + messages.getMessage("ui.pieces", null, " бр.", locale) + " (" + weight.strip() + ")";
     }
 
     public String mealDescription(WeeklyMenu.Meal meal) {

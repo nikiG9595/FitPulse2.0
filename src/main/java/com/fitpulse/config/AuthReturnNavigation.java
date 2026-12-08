@@ -99,7 +99,7 @@ public class AuthReturnNavigation implements AuthenticationSuccessHandler {
         String explicit = request.getParameter("returnTo");
         String target = null;
         if (explicit != null) target = internal(explicit, request);
-        else if (request.getParameter("error") != null || request.getParameter("registered") != null)
+        else if (request.getParameter("error") != null || request.getParameter("registered") != null || request.getParameter("expired") != null)
             target = pending(request);
         // A direct /login or /register deliberately resets any stale destination to the profile.
         // Security's entry point supplies returnTo explicitly for intercepted protected GET pages.

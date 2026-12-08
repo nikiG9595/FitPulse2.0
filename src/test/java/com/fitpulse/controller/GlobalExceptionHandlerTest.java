@@ -43,7 +43,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(view().name("error/custom-error"))
                 .andExpect(model().attribute("message",
-                        "The requested identifier is invalid."));
+                        "Въведената стойност или идентификатор е невалиден."));
     }
 
     @Test
@@ -52,7 +52,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isConflict())
                 .andExpect(view().name("error/custom-error"))
                 .andExpect(model().attribute("message",
-                        "This item cannot be changed because it is still in use."));
+                        "Записът е в употреба или вече съществува запис със същите данни. Обновете страницата и проверете въведеното."));
     }
 
     @Controller

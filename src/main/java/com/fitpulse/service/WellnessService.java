@@ -22,6 +22,7 @@ public class WellnessService {
     @org.springframework.beans.factory.annotation.Autowired private PersonalNutritionService nutrition;
     @org.springframework.beans.factory.annotation.Autowired private WeeklyMenuReader menuReader;
     @org.springframework.beans.factory.annotation.Autowired private MealPersonalizationService personalization;
+    @org.springframework.beans.factory.annotation.Autowired private MealPlanHistory intakeHistory;
 
     private final WorkoutEventRepository events; private final GymRepository gyms;
     private final ProgramTemplateRepository templates; private final UserProgramRepository programs;
@@ -72,9 +73,10 @@ public class WellnessService {
     @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED) public void removeMeal(Long id){
         User user=accountLocks.lockForLibrary(users.getCurrentUser().getId()).orElseThrow();
         UserMealPlan plan=mealPlans.findOwnedForUpdate(id,user).orElseThrow(()->new FitPulseException("Личният режим не е намерен."));
+        if (!plan.isListed()) return;
         events.lockForMeal(plan,user).forEach(event->event.setMealPlan(null));
         shoppingChecks.deleteAll(shoppingChecks.findAllByPlanOrderByIdDesc(plan));
-        mealPlans.delete(plan);mealPlans.flush(); // Personal meals and quantities live inside this row's JSON.
+        plan.endIntake(MealPlanHistory.today());
     }
     private UserProgram copyTemplate(User u,ProgramTemplate t){UserProgram p=new UserProgram();p.setUser(u);p.setSourceTemplate(t);p.setName(t.getDisplayName());programs.save(p);for(ProgramTemplateItem x:programOutline(t)){UserProgramItem item=addItem(p,x.getDayNumber(),x.getExerciseName(),x.getSetsCount(),x.getRepetitions(),x.getSortOrder());if(x.getExercise()!=null)item.setExercise(x.getExercise());item.setSessionTitle(x.getSessionTitle());item.setRestSeconds(x.getRestSeconds());item.setInstructions(x.getInstructions());}return p;}
     public List<ProgramTemplateItem> programOutline(ProgramTemplate template){var outline=TrainingSessions.outline(template);if(exerciseLibrary!=null)for(var item:outline)if(item.getExercise()==null)item.setExercise(exerciseLibrary.resolve(item.getExerciseName()));return outline;}
@@ -90,15 +92,17 @@ public class WellnessService {
     public long mealCalories(Long id){return nutrition.originalCalories(menuReader.sourceJson(mealTemplate(id)));}
     @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED) public Long copyMeal(Long id,MealPersonalizationService.Preview preview){
         User user=accountLocks.lockForLibrary(users.getCurrentUser().getId()).orElseThrow();
+        if (mealPlans.findAllByUserOrderByCreatedAtDesc(user).stream().anyMatch(UserMealPlan::isListed))
+            throw new FitPulseException("Вече имаш активен хранителен режим. За да започнеш нов, първо трябва да прекратиш настоящия.");
         MealPlanTemplate t=mealTemplates.findById(id).filter(MealPlanTemplate::isActive).orElseThrow(()->new FitPulseException("Режимът не е достъпен."));
         if(!personalization.fresh(preview)||!preview.canSave()||!preview.sourceHash().equals(personalization.sourceHash(t,menuReader.sourceJson(t))))throw new FitPulseException("Изчислението е изтекло или режимът е променен. Изчислете отново.");
         var existing=mealPlans.findAllByUserOrderByCreatedAtDesc(user).stream().filter(p->p.getSourceTemplate()!=null&&p.getSourceTemplate().getId().equals(id)).sorted(java.util.Comparator.comparing(UserMealPlan::getId)).toList();
         if(existing.stream().anyMatch(UserMealPlan::isListed))throw new FitPulseException("Вече има лично копие на този режим. То е запазено без промени; отворете го от профила си.");
           
           UserMealPlan p=new UserMealPlan();p.setUser(user);p.setSourceTemplate(t);p.setGoal(t.getGoal());p.setName(t.getDisplayName());
-          p.setWeeklyMenu(preview.json());p.setMeals(nutrition.menuText(p.getWeeklyMenu()));p.setExampleFoods(t.getExampleFoods());return mealPlans.save(p).getId();
+          p.setWeeklyMenu(preview.json());p.rememberOriginalMenu();p.setDietStyle(MealReplacementService.dietStyle(t));p.setMeals(nutrition.menuText(p.getWeeklyMenu()));p.setExampleFoods(t.getExampleFoods());return mealPlans.save(p).getId();
     }
-    @Transactional public void updateMeal(Long id,String name,String meals,String exampleFoods){if(name==null||name.isBlank()||name.length()>150||meals==null||meals.isBlank()||meals.length()>100000||exampleFoods==null||exampleFoods.length()>3000)throw new FitPulseException("Проверете името и съдържанието на режима.");UserMealPlan p=mealPlans.findOwnedForUpdate(id,users.getCurrentUser()).filter(UserMealPlan::isListed).orElseThrow(()->new FitPulseException("Режимът не е намерен."));if(!java.util.Objects.equals(p.getMeals(),meals))p.setWeeklyMenu(null);p.setName(name);p.setMeals(meals);p.setExampleFoods(exampleFoods);}
+    @Transactional public void updateMeal(Long id,String name,String meals,String exampleFoods){if(name==null||name.isBlank()||name.length()>150||meals==null||meals.isBlank()||meals.length()>100000||exampleFoods==null||exampleFoods.length()>3000)throw new FitPulseException("Проверете името и съдържанието на режима.");UserMealPlan p=mealPlans.findOwnedForUpdate(id,users.getCurrentUser()).filter(UserMealPlan::isListed).orElseThrow(()->new FitPulseException("Режимът не е намерен."));if(!java.util.Objects.equals(p.getMeals(),meals)){if(intakeHistory!=null)intakeHistory.beforeChange(p);p.setWeeklyMenu(null);}p.setName(name);p.setMeals(meals);p.setExampleFoods(exampleFoods);}
 
     public List<ProgramTemplate> allTemplates(){return templates.findAll();}
     public ProgramTemplate template(Long id){return templates.findById(id).orElseThrow(()->new FitPulseException("Програмата не е намерена."));}
@@ -118,7 +122,6 @@ public class WellnessService {
     public List<WorkoutEvent> reminders(){return java.util.List.of();}
     @Transactional public void dismissReminder(Long id){ownedEvent(id).setReminderDismissed(true);}
     @Transactional public void programSettings(Long id,String name,boolean active){if(name==null || name.isBlank() || name.length()>150)throw new FitPulseException("Въведете име до 150 знака.");UserProgram p=ownedProgram(id);p.setName(name.trim());p.setActive(active);}
-    public long eventCount(){return events.count();} public long programCount(){return programs.count();}
     @Transactional(readOnly=true) public long savedProgramCount(){return programs.countByListedTrueAndOrigin(UserProgramOrigin.CATALOG);}
     @Transactional(readOnly=true) public long personalProgramCount(){return programs.countByListedTrueAndOrigin(UserProgramOrigin.PERSONAL);}
     @Transactional(readOnly=true) public org.springframework.data.domain.Page<UserProgram> adminUserPrograms(UserProgramOrigin origin,int page){

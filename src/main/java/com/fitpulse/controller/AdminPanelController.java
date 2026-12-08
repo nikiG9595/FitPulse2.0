@@ -112,8 +112,18 @@ public class AdminPanelController {
         return "redirect:/admin/cities";
     }
 
+    // Opening a section clears its part of the admin red dot (absent in web-layer slice tests).
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<com.fitpulse.service.AdminNotifications> notifications;
+
+    private void seen(com.fitpulse.model.entity.AdminSectionSeen.Section section) {
+        var service = notifications.getIfAvailable();
+        if (service != null) service.markSeen(section);
+    }
+
     @GetMapping("/suggestions")
     public String suggestions(@RequestParam(required = false) ContentStatus status, Model m) {
+        seen(com.fitpulse.model.entity.AdminSectionSeen.Section.SUGGESTIONS);
         m.addAttribute("suggestions", gyms.allSuggestions().stream().filter(s -> status == null || s.getStatus() == status).toList());
         m.addAttribute("status", status);
         return "admin/suggestions";
@@ -132,6 +142,7 @@ public class AdminPanelController {
 
     @GetMapping("/reviews")
     public String reviews(@RequestParam(defaultValue = "all") String filter, Model m) {
+        seen(com.fitpulse.model.entity.AdminSectionSeen.Section.REVIEWS);
         if (!java.util.Set.of("all", "new", "reviewed").contains(filter)) filter = "all";
         m.addAttribute("reviews", gyms.adminReviews(filter));
         m.addAttribute("filter", filter);

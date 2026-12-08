@@ -1,7 +1,7 @@
 (() => {
     const panel=document.getElementById('program-filters');
     if(!panel)return;
-    const cards=[...document.querySelectorAll('.program-library .library-card')];
+    const cards=[...document.querySelectorAll('[data-program-card]')];
     const groups=[...panel.querySelectorAll('[data-filter]')];
     const goal=document.getElementById('program-goal');
     const reset=document.getElementById('clear-program-filters');

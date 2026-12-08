@@ -5,6 +5,7 @@
 <main class="container page support-page">
     <h1>[[#{ui.help.and.feedback}]]</h1>
     <p>[[#{ui.report.a.problem.ask.a.question.or}]]</p>
+    <p class="support-email" th:if="${supportEmail}">[[#{support.email.write}]] <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}"></a></p>
     <div class="alert alert-success" th:if="${supportSuccess}" th:text="${supportSuccess}" role="status"></div>
     <div class="alert alert-danger" th:if="${supportError}" th:text="${supportError}" role="alert"></div>
     <form class="fit-card support-form" th:action="@{/support}" th:object="${supportForm}" method="post" enctype="multipart/form-data">

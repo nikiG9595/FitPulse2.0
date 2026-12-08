@@ -1,12 +1,15 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `fitpulse-static-${scope.pathname}-`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v5`;
 const assets = new Map(Object.entries({
     'css/bootstrap-5.3.3.min.css': 'text/css',
     'css/style.css': 'text/css',
     'css/theme.css': 'text/css',
     'css/fitpulse-2.css': 'text/css',
     'css/mobile-app.css': 'text/css',
+    'css/fitpulse-modern.css': 'text/css',
+    'css/fonts/manrope-cyrillic.woff2': /^(?:font\/woff2|application\/font-woff2|application\/octet-stream)$/,
+    'css/fonts/manrope-latin.woff2': /^(?:font\/woff2|application\/font-woff2|application\/octet-stream)$/,
     'js/mobile-app.js': /^(?:text|application)\/javascript$/,
     'images/pwa/fitness-hero.jpg': 'image/jpeg',
     'images/pwa/icon-192.png': 'image/png',
@@ -21,10 +24,20 @@ self.addEventListener('activate', event => {
         .map(key => caches.delete(key)))));
 });
 
+// Never cached: sign-in, sign-out and registration, and no HTML page at all
+// (pages hold forms with a CSRF token that is valid only for the current session).
+const neverCached = /^\/(?:login|logout|register)(?:[/?#]|$)/;
+
+function cacheable(request) {
+    if (request.mode === 'navigate' || request.destination === 'document') return false;
+    const path = new URL(request.url).pathname.slice(scope.pathname.length - 1);
+    return !neverCached.test(path);
+}
+
 self.addEventListener('fetch', event => {
     const request = event.request;
     const type = assets.get(request.url);
-    if (request.method !== 'GET' || request.mode === 'navigate' || !type ||
+    if (request.method !== 'GET' || !type || !cacheable(request) ||
         request.headers.has('Authorization') || request.headers.has('Range')) return;
     event.respondWith(loadAsset(request.url, type));
 });
@@ -34,7 +47,8 @@ async function loadAsset(url, type) {
     try {
         const response = await fetch(url, { credentials: 'omit', redirect: 'error' });
         const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim();
-        if (response.ok && (typeof type === 'string' ? type === mime : type.test(mime))) {
+        // Error responses (4xx/5xx) and HTML are never stored.
+        if (response.ok && mime !== 'text/html' && (typeof type === 'string' ? type === mime : type.test(mime))) {
             try {
                 const cache = await caches.open(cacheName);
                 await cache.put(url, response.clone());

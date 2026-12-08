@@ -1,0 +1,3 @@
+<!doctype html>
+<!--/* Any other error status (400, 405 ...): Spring Boot falls back to the "error" view. */-->
+<html th:replace="~{error/page :: page(${status}, #{error.generic.title}, #{error.generic.text})}" xmlns:th="http://www.thymeleaf.org"></html>

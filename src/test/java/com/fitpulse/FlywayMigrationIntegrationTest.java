@@ -4,6 +4,7 @@ import com.fitpulse.repository.ProgramTemplateRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
         "spring.jpa.hibernate.ddl-auto=none",
         "spring.jpa.properties.hibernate.type.preferred_uuid_jdbc_type=BINARY"
 })
+@ActiveProfiles("test")
 class FlywayMigrationIntegrationTest {
 
     @Autowired

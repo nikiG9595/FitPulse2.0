@@ -1,6 +1,9 @@
 package com.fitpulse.controller;
 
 import com.fitpulse.service.PersonalNutritionService;
+import com.fitpulse.service.MealReplacementService;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,8 +18,11 @@ import java.util.Map;
 public class PersonalNutritionController {
     private final PersonalNutritionService nutrition;
 
-    public PersonalNutritionController(PersonalNutritionService nutrition) {
+    private final MealReplacementService replacements;
+
+    public PersonalNutritionController(PersonalNutritionService nutrition, MealReplacementService replacements) {
         this.nutrition = nutrition;
+        this.replacements = replacements;
     }
 
     @GetMapping
@@ -25,7 +31,10 @@ public class PersonalNutritionController {
         response.setHeader("Pragma", "no-cache");
         var plan = nutrition.owned(id);
         m.addAttribute("plan", plan);
-        m.addAttribute("menu", nutrition.menu(plan));
+        var baseMenu = nutrition.menu(plan);
+        m.addAttribute("menu", nutrition.upcomingMenu(plan, baseMenu));
+        m.addAttribute("baseMenu", baseMenu);
+        m.addAttribute("replacementsAvailable", replacements.isActive(plan));
         return "programs/personal-meal";
     }
 
@@ -44,79 +53,67 @@ public class PersonalNutritionController {
         return "programs/recipe";
     }
 
-    @GetMapping("/meal-replacements")
-    public String replacements(@PathVariable Long id, @RequestParam int day, @RequestParam int meal, @RequestParam(defaultValue = "") String q, Model m) {
-        m.addAttribute("plan", nutrition.owned(id));
-        m.addAttribute("current", nutrition.mealAt(id, day, meal));
-        m.addAttribute("recipes", nutrition.mealAlternatives(id, day, meal, q));
-        m.addAttribute("day", day);
-        m.addAttribute("meal", meal);
-        m.addAttribute("q", q);
-        return "programs/meal-replacements";
-    }
-
-    @PostMapping("/meal-replacements")
-    public String replaceMeal(@PathVariable Long id, @RequestParam int day, @RequestParam int meal, @RequestParam String recipeCode, RedirectAttributes flash) {
-        try {
-            nutrition.replaceMeal(id, day, meal, recipeCode);
-            flash.addFlashAttribute("success", "Храненето е заменено само в личното копие. Дневните стойности са преизчислени.");
-        } catch (com.fitpulse.exception.FitPulseException e) {
-            flash.addFlashAttribute("error", e.getMessage());
-        }
-        return "redirect:/meal-plans/my/" + id + "#menu-meal-" + day + "-" + meal;
-    }
-
     @PostMapping("/ingredients/{day}/{meal}/{item}")
     public org.springframework.http.ResponseEntity<?> grams(@PathVariable Long id, @PathVariable int day, @PathVariable int meal, @PathVariable int item, @RequestParam BigDecimal grams, jakarta.servlet.http.HttpServletRequest request) {
-        nutrition.change(id, day, meal, item, grams, null);
+        nutrition.changeGrams(id, day, meal, item, grams);
         if (java.util.Optional.ofNullable(request.getHeader("Accept")).orElse("").contains("application/json"))
             return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(nutrition.savedTotals(id, day, meal, grams));
         return org.springframework.http.ResponseEntity.status(303).location(java.net.URI.create(request.getContextPath() + "/meal-plans/my/" + id + "#menu-meal-" + day + "-" + meal)).build();
     }
 
-    @GetMapping("/substitutions")
-    public String substitutes(@PathVariable Long id, @RequestParam int day, @RequestParam int meal, @RequestParam int item, @RequestParam(defaultValue = "") String q, Model m) {
-        var plan = nutrition.owned(id);
-        m.addAttribute("plan", plan);
-        m.addAttribute("current", nutrition.selected(nutrition.menu(plan), day, meal, item));
-        m.addAttribute("foods", nutrition.alternatives(id, day, meal, item, q));
-        m.addAttribute("q", q);
-        m.addAttribute("day", day);
-        m.addAttribute("meal", meal);
-        m.addAttribute("item", item);
-        return "programs/substitutions";
+    @GetMapping({"/substitutions", "/meal-replacements"})
+    public String replacementPreview(@PathVariable Long id, @RequestParam(required = false) Integer day,
+            @RequestParam int meal, @RequestParam(required = false) Integer item,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "false") boolean fragment,
+            Model model, jakarta.servlet.http.HttpServletResponse response) {
+        response.setHeader("Cache-Control", "private, no-store");
+        model.addAttribute("planId", id);
+        model.addAttribute("mealIndex", meal);
+        model.addAttribute("itemIndex", item);
+        model.addAttribute("q", q);
+        model.addAttribute("preview", replacements.preview(id, new MealReplacementService.Target(date, day, meal, item), q));
+        return fragment ? "programs/replacement :: content" : "programs/replacement";
     }
 
-    @PostMapping("/substitutions")
-    public String substitute(@PathVariable Long id, @RequestParam int day, @RequestParam int meal, @RequestParam int item, @RequestParam String foodCode, @RequestParam BigDecimal grams, RedirectAttributes flash) {
-        try {
-            nutrition.change(id, day, meal, item, grams, foodCode);
-            flash.addFlashAttribute("success", "Продуктът е заменен. Стойностите са преизчислени според новия състав.");
-        } catch (com.fitpulse.exception.FitPulseException e) {
-            flash.addFlashAttribute("error", e.getMessage());
-        }
-        return "redirect:/meal-plans/my/" + id + "#menu-meal-" + day + "-" + meal;
+    @PostMapping({"/substitutions", "/meal-replacements"})
+    public org.springframework.http.ResponseEntity<Void> confirmReplacement(@PathVariable Long id,
+            @RequestParam int meal, @RequestParam(required = false) Integer item,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam String code, @RequestParam String token, @RequestParam MealReplacementService.Scope scope,
+            @RequestParam(defaultValue = "false") boolean fragment, jakarta.servlet.http.HttpServletRequest request) {
+        replacements.confirm(id, new MealReplacementService.Target(date, null, meal, item), code, token, scope);
+        if (fragment) return org.springframework.http.ResponseEntity.noContent().build();
+        return org.springframework.http.ResponseEntity.status(303)
+                .location(java.net.URI.create(request.getContextPath() + "/meal-plans/my/" + id
+                        + "#menu-meal-" + (date.getDayOfWeek().getValue() - 1) + "-" + meal)).build();
     }
 
     @GetMapping("/shopping")
-    public String shopping(@PathVariable Long id, @RequestParam(required = false) List<Integer> days, Model m) {
+    public String shopping(@PathVariable Long id, @RequestParam(required = false) List<Integer> days,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            Model m, jakarta.servlet.http.HttpServletResponse response) {
+        response.setHeader("Cache-Control", "private, no-store");
         var plan = nutrition.owned(id);
         m.addAttribute("plan", plan);
-        m.addAttribute("shopping", nutrition.shopping(id, days));
+        m.addAttribute("shopping", nutrition.shopping(id, days, from));
         return "programs/shopping";
     }
 
     @PostMapping("/shopping/reset")
-    public String resetShopping(@PathVariable Long id, @RequestParam(required = false) List<Integer> days) {
-        var selected = nutrition.resetShopping(id, days);
-        return "redirect:/meal-plans/my/" + id + "/shopping" + (selected.isEmpty() ? "" : "?days=" + String.join(",", selected.stream().map(String::valueOf).toList()));
+    public String resetShopping(@PathVariable Long id, @RequestParam(required = false) List<Integer> days,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from) {
+        var selected = nutrition.resetShopping(id, days, from);
+        return "redirect:/meal-plans/my/" + id + "/shopping" + "?from=" + (from == null ? com.fitpulse.service.MealPlanHistory.today() : from) + "&days=" + String.join(",", selected.stream().map(String::valueOf).toList());
     }
 
     @PostMapping("/shopping/check")
-    public org.springframework.http.ResponseEntity<?> check(@PathVariable Long id, @RequestParam(required = false) List<Integer> days, @RequestParam String scope, @RequestParam String foodCode, @RequestParam(defaultValue = "false") boolean checked, jakarta.servlet.http.HttpServletRequest request) {
-        nutrition.check(id, days, scope, foodCode, checked);
+    public org.springframework.http.ResponseEntity<?> check(@PathVariable Long id, @RequestParam(required = false) List<Integer> days,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam String scope, @RequestParam String foodCode, @RequestParam(defaultValue = "false") boolean checked, jakarta.servlet.http.HttpServletRequest request) {
+        nutrition.check(id, days, from, scope, foodCode, checked);
         if (java.util.Optional.ofNullable(request.getHeader("Accept")).orElse("").contains("application/json"))
             return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(Map.of("saved", true, "checked", checked));
-        return org.springframework.http.ResponseEntity.status(303).location(java.net.URI.create(request.getContextPath() + "/meal-plans/my/" + id + "/shopping?days=" + String.join(",", nutrition.shopping(id, days).days().stream().map(String::valueOf).toList()))).build();
+        return org.springframework.http.ResponseEntity.status(303).location(java.net.URI.create(request.getContextPath() + "/meal-plans/my/" + id + "/shopping?from=" + (from == null ? com.fitpulse.service.MealPlanHistory.today() : from) + "&days=" + String.join(",", nutrition.shopping(id, days, from).days().stream().map(String::valueOf).toList()))).build();
     }
 }

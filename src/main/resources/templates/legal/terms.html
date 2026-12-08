@@ -17,12 +17,15 @@
         <p th:text="#{legal.terms.content}"></p>
         <h2 th:text="#{legal.contact.title}"></h2>
         <p th:text="#{legal.terms.contact}"></p>
+        <p th:if="${supportEmail}">[[#{support.email.label}]] <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}"></a></p>
         <a th:href="@{/support}" th:text="#{ui.help.and.feedback}"></a>
         <section id="licenses" class="mt-4">
             <h2>[[#{legal.licenses}]]</h2>
             <ul>
                 <li><a th:href="@{/images/anatomy/LICENSE.txt}">[[#{ui.outlines.musclemap.mit.license}]]</a></li>
                 <li><a th:href="@{/images/exercises/attribution.txt}">[[#{exercise.image.credit}]]</a></li>
+                <li><a th:href="@{/js/vendor/THIRD-PARTY-LICENSES.txt}">[[#{legal.license.barcode}]]</a></li>
+                <li>[[#{legal.license.food}]] <a href="https://fdc.nal.usda.gov/" rel="noopener" target="_blank">USDA FoodData Central</a> (CC0 1.0), <a href="https://world.openfoodfacts.org/" rel="noopener" target="_blank">Open Food Facts</a> (ODbL 1.0).</li>
             </ul>
         </section>
     </article>

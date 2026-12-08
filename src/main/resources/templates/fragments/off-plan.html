@@ -1,0 +1,76 @@
+<!-- "+ Добави извън режима": one field ("мусака 350 г", "2 вафли" or a barcode), results, then an editable preview. -->
+<dialog th:fragment="dialog" class="fp-offplan-dialog" data-offplan-dialog aria-labelledby="fp-offplan-title"
+        xmlns:th="http://www.thymeleaf.org"
+        th:data-search-url="@{/meal-plans/off-plan/search}" th:data-barcode-url="@{/meal-plans/off-plan/barcode/}"
+        th:data-recent-url="@{/meal-plans/off-plan/recent}" th:data-repeat-url="@{/meal-plans/off-plan/}"
+        th:data-msg-searching="#{offplan.searching}" th:data-msg-none="#{offplan.none}" th:data-msg-error="#{offplan.error}"
+        th:data-msg-offline="#{offplan.offline}" th:data-msg-barcode-none="#{offplan.barcode.none}"
+        th:data-msg-kcal="#{mobile.intake.kcal}" th:data-msg-grams="#{mobile.intake.grams}"
+        th:data-msg-protein="#{offplan.short.protein}" th:data-msg-carbs="#{offplan.short.carbs}" th:data-msg-fat="#{offplan.short.fat}"
+        th:data-msg-source="#{offplan.source}" th:data-msg-manual="#{offplan.source.manual}" th:data-msg-ml="#{offplan.ml.note}"
+        th:data-scanner-url="@{/js/vendor/barcode-detector-3.2.5.js}" th:data-scanner-wasm="@{/js/vendor/zxing_reader-3.1.8.wasm}"
+        th:data-msg-scanner-loading="#{offplan.scan.loading}"
+        th:data-msg-camera="#{offplan.scan.error}" th:data-msg-add="#{offplan.add.again}">
+    <header class="fp-offplan-dialog-head">
+        <button type="button" class="fp-offplan-back" data-offplan-back hidden th:aria-label="#{offplan.back}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h2 id="fp-offplan-title">[[#{offplan.title}]]</h2>
+        <button type="button" class="replacement-close" data-offplan-close th:aria-label="#{offplan.close}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+    </header>
+
+    <!-- Step 1: search -->
+    <div class="fp-offplan-step" data-offplan-step="search">
+        <form class="fp-offplan-search" role="search" data-offplan-search-form>
+            <label for="fp-offplan-query">[[#{offplan.input.label}]]</label>
+            <div class="fp-offplan-search-row">
+                <input id="fp-offplan-query" class="form-control" type="search" name="q" maxlength="120" autocomplete="off" enterkeyhint="search"
+                       th:placeholder="#{offplan.input.placeholder}" aria-describedby="fp-offplan-help" data-offplan-query>
+                <button type="button" class="fp-offplan-scan" data-offplan-scan hidden th:title="#{offplan.scan}">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>
+                    <span>[[#{offplan.scan.short}]]</span>
+                </button>
+            </div>
+            <p id="fp-offplan-help" class="fp-offplan-help">[[#{offplan.input.help}]]</p>
+        </form>
+        <!-- Only this part scrolls; the field above stays in place while typing (iPhone keyboard). -->
+        <div class="fp-offplan-scroll" data-offplan-scroll>
+        <div class="fp-offplan-camera" data-offplan-camera hidden>
+            <video playsinline muted data-offplan-video></video>
+            <button type="button" class="btn btn-outline-light" data-offplan-scan-stop>[[#{offplan.scan.cancel}]]</button>
+        </div>
+        <p class="fp-offplan-status" data-offplan-status role="status" aria-live="polite"></p>
+        <ul class="fp-offplan-results" data-offplan-results th:aria-label="#{offplan.results}"></ul>
+        <section class="fp-offplan-recent" data-offplan-recent hidden aria-labelledby="fp-offplan-recent-title">
+            <h3 id="fp-offplan-recent-title">[[#{offplan.recent}]]</h3>
+            <ul data-offplan-recent-list></ul>
+        </section>
+        <button type="button" class="fp-offplan-manual" data-offplan-manual>[[#{offplan.manual}]]</button>
+        </div>
+    </div>
+
+    <!-- Step 2: editable preview, saved only with "Запиши" -->
+    <form class="fp-offplan-step fp-offplan-edit" data-offplan-step="edit" th:action="@{/meal-plans/off-plan}" method="post" hidden data-offplan-form>
+        <input type="hidden" name="date" data-offplan-date>
+        <input type="hidden" name="sourceRef" value="manual" data-offplan-ref>
+        <label class="fp-offplan-field"><span>[[#{offplan.name}]]</span>
+            <input class="form-control" name="name" maxlength="150" required data-offplan-name></label>
+        <div class="fp-offplan-portions" data-offplan-portions role="group" th:aria-label="#{offplan.portions}"></div>
+        <label class="fp-offplan-field"><span>[[#{offplan.grams}]]</span>
+            <input class="form-control" name="grams" type="number" inputmode="decimal" min="1" max="5000" step="any" required data-offplan-grams></label>
+        <fieldset class="fp-offplan-per100">
+            <legend>[[#{offplan.per100}]]</legend>
+            <label><span>[[#{offplan.kcal}]]</span><input class="form-control" name="kcal" type="number" inputmode="decimal" min="0" max="950" step="any" required data-offplan-value="kcal"></label>
+            <label><span>[[#{offplan.protein}]]</span><input class="form-control" name="protein" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" data-offplan-value="protein"></label>
+            <label><span>[[#{offplan.carbs}]]</span><input class="form-control" name="carbs" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" data-offplan-value="carbs"></label>
+            <label><span>[[#{offplan.fat}]]</span><input class="form-control" name="fat" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" data-offplan-value="fat"></label>
+        </fieldset>
+        <output class="fp-offplan-preview" data-offplan-preview aria-live="polite"></output>
+        <p class="fp-offplan-source" data-offplan-source></p>
+        <p class="fp-offplan-error" data-offplan-error role="alert" hidden></p>
+        <button type="submit" class="btn btn-pulse fp-offplan-save">[[#{offplan.save}]]</button>
+    </form>
+    <form hidden th:action="@{/meal-plans/off-plan}" method="post" data-offplan-token></form>
+</dialog>

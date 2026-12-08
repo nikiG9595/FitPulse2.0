@@ -1,0 +1,23 @@
+<!--/* Shared pager on one line: "← | Страница [N ▾] от M | →". N is a list for jumping straight to a page.
+       page: a Spring Data Page; label: the accessible name of the navigation. Filters in the address are kept. */-->
+<nav th:fragment="pager(page, label)" class="fp-pager" th:aria-label="${label}" th:if="${page.totalPages > 1}"
+     xmlns:th="http://www.thymeleaf.org">
+    <a class="fp-pager-step" th:if="${page.hasPrevious()}" th:href="${@pageLinks.href(page.number - 1)}"
+       rel="prev" th:aria-label="#{pager.previous}" th:title="#{pager.previous}">←</a>
+    <span class="fp-pager-step is-disabled" th:unless="${page.hasPrevious()}" aria-hidden="true">←</span>
+    <form class="fp-pager-form" method="get" th:action="${@pageLinks.path()}" data-pager-form>
+        <input type="hidden" th:each="param : ${@pageLinks.otherParams()}" th:name="${param.key}" th:value="${param.value}">
+        <label class="fp-pager-label">
+            <span>[[#{pager.page}]]</span>
+            <select name="page" class="fp-pager-select" data-pager-select th:aria-label="#{pager.choose}">
+                <option th:each="n : ${#numbers.sequence(0, page.totalPages - 1)}" th:value="${n}" th:text="${n + 1}"
+                        th:selected="${n == page.number}"></option>
+            </select>
+            <span>[[#{pager.of}]] [[${page.totalPages}]]</span>
+        </label>
+        <noscript><button type="submit" class="fp-pager-go">[[#{pager.go}]]</button></noscript>
+    </form>
+    <a class="fp-pager-step" th:if="${page.hasNext()}" th:href="${@pageLinks.href(page.number + 1)}"
+       rel="next" th:aria-label="#{pager.next}" th:title="#{pager.next}">→</a>
+    <span class="fp-pager-step is-disabled" th:unless="${page.hasNext()}" aria-hidden="true">→</span>
+</nav>

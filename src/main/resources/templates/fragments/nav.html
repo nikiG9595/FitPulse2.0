@@ -1,12 +1,19 @@
 <th:block th:fragment="nav" xmlns:th="http://www.thymeleaf.org">
 <nav class="navbar navbar-dark fixed-top fit-nav" th:classappend="${(#authorization.expression('isAnonymous()') ? 'nav-public' : 'nav-member') + (showFitPulseBanner ? ' nav-with-banner' : '')}" th:aria-label="#{ui.main.navigation}"
      xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-    <div class="container nav-layout">
+    <div class="container fp-landing-bar" th:if="${homeNavigation == true}">
+        <a class="navbar-brand" th:href="@{/}">Fit<span>Pulse</span></a>
+        <div class="fp-landing-bar-actions">
+            <a class="fp-landing-login" th:href="@{/login(returnTo=${authReturnTo})}">[[#{nav.login}]]</a>
+            <button th:replace="~{fragments/nav :: languageToggle}"></button>
+            <button th:replace="~{fragments/nav :: themeToggle}"></button>
+        </div>
+    </div>
+    <div class="container nav-layout" th:unless="${homeNavigation == true}">
         <div class="nav-identity">
             <a class="navbar-brand" th:href="@{/}">Fit<span>Pulse</span></a>
         </div>
-        <h1 th:if="${homeNavigation == true}" class="nav-slogan" id="home-slogan"><span>[[#{ui.explore.plan}]] <span class="nav-slogan-accent">[[#{ui.progress}]]</span></span></h1>
-        <span th:unless="${homeNavigation == true}" class="nav-slogan">[[#{ui.explore.plan.progress}]]</span>
+        <span class="nav-slogan">[[#{ui.explore.plan.progress}]]</span>
         <div class="nav-actions">
             <th:block sec:authorize="isAuthenticated()">
                 <button th:replace="~{fragments/nav :: languageToggle}"></button>
@@ -46,18 +53,18 @@
         </div>
         <div class="collapse navbar-collapse" id="fitpulse-menu">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" th:href="@{/about}">[[#{ui.about.fitpulse}]]</a></li>
-                <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/gyms}">[[#{ui.browse.gyms}]]</a></li>
-                <li class="nav-item fp-primary-menu-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/programs}">[[#{ui.training.programs}]]</a></li>
-                <li class="nav-item fp-primary-menu-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/meal-plans}">[[#{nav.meals}]]</a></li>
-                <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/support}">[[#{ui.help.and.feedback}]]</a></li><li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/trainers}">[[#{ui.trainers}]]</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/about}">[[#{ui.about.fitpulse}]]<span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('compass')}"></svg></span></a></li>
+                <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/gyms}"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('program')}"></svg></span>[[#{ui.browse.gyms}]]</a></li>
+                <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/programs}"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('dumbbell')}"></svg></span><span class="fp-mobile-only">[[#{mobile.all.programs}]]</span><span class="fp-desktop-label">[[#{ui.training.programs}]]</span></a></li>
+                <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/meal-plans}"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg></span><span class="fp-mobile-only">[[#{mobile.all.meals}]]</span><span class="fp-desktop-label">[[#{nav.meals}]]</span></a></li>
+                <li class="fp-mobile-only fp-mobile-menu-extra" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/exercises}"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('target')}"></svg></span>[[#{ui.muscle.navigator.2}]]</a></li>
+                <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/support}"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('journal')}"></svg></span>[[#{ui.help.and.feedback}]]</a></li><li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/trainers}"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('user')}"></svg></span>[[#{ui.trainers}]]</a></li>
                 <li class="nav-item fp-primary-menu-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/profile}" data-profile-link>[[#{nav.profile}]]</a></li>
-                <li class="nav-item fp-admin-menu-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin}">[[#{nav.admin}]]</a></li>
+                <li class="nav-item fp-admin-menu-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin}"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('bell')}"></svg></span>[[#{nav.admin}]]<span th:replace="~{fragments/admin-new :: dot}"></span></a></li>
                 <li class="nav-item" sec:authorize="isAnonymous()"><a class="nav-link" th:href="@{/login(returnTo=${authReturnTo})}">[[#{nav.login}]]</a></li>
                 <li class="nav-item" sec:authorize="isAnonymous()"><a class="btn btn-pulse btn-sm" th:href="@{/register(returnTo=${authReturnTo})}">[[#{nav.register}]]</a></li>
-                <li class="nav-item" sec:authorize="isAuthenticated()"><form th:action="@{/logout}" method="post"><button class="btn btn-outline-light btn-sm" type="submit">[[#{nav.logout}]]</button></form></li>
-                <li class="fp-installed-preferences" sec:authorize="isAuthenticated()" hidden></li>
-                <li class="fp-mobile-only fp-install-menu-item" hidden><button th:replace="~{fragments/pwa-install :: button}"></button></li>
+                <li class="nav-item" sec:authorize="isAuthenticated()"><form th:action="@{/logout}" method="post"><button class="btn btn-outline-light btn-sm" type="submit"><span class="fp-mobile-only fp-menu-icon"><svg th:replace="~{fragments/icons :: icon('logout')}"></svg></span>[[#{nav.logout}]]</button></form></li>
+                <li class="fp-mobile-only fp-install-menu-item" hidden><button th:replace="~{fragments/pwa-install :: installTrigger()}"></button></li>
                 <li class="nav-item nav-preferences" sec:authorize="isAnonymous()">
                     <button th:replace="~{fragments/nav :: languageToggle}"></button>
                     <button th:replace="~{fragments/nav :: themeToggle}"></button>
@@ -72,8 +79,9 @@
 </nav>
 <nav class="fp-mobile-tabs fp-mobile-only" sec:authorize="isAuthenticated()" th:aria-label="#{mobile.navigation}">
     <a th:href="@{/}" data-mobile-tab="home"><svg th:replace="~{fragments/icons :: icon('home')}"></svg><span>[[#{mobile.home}]]</span></a>
-    <a th:href="@{/programs}" data-mobile-tab="training"><svg th:replace="~{fragments/icons :: icon('dumbbell')}"></svg><span>[[#{mobile.training}]]</span></a>
-    <a th:href="@{/meal-plans}" data-mobile-tab="nutrition"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg><span>[[#{mobile.nutrition}]]</span></a>
+    <a th:href="@{/programs/my}" data-mobile-tab="training"><svg th:replace="~{fragments/icons :: icon('dumbbell')}"></svg><span>[[#{mobile.training}]]</span></a>
+    <a th:href="@{/meal-plans/my}" data-mobile-tab="nutrition"><svg th:replace="~{fragments/icons :: icon('utensils')}"></svg><span>[[#{mobile.nutrition}]]</span></a>
+    <a th:href="@{/progress}" data-mobile-tab="progress"><svg th:replace="~{fragments/icons :: icon('progress')}"></svg><span>[[#{mobile.progress}]]</span></a>
     <a th:href="@{/profile}" data-mobile-tab="profile"><svg th:replace="~{fragments/icons :: icon('user')}"></svg><span>[[#{mobile.profile}]]</span></a>
 </nav>
 <th:block th:if="${showFitPulseBanner}">

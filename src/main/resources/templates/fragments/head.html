@@ -1,7 +1,8 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0B0D10" media="(max-width: 767px)">
+    <meta name="theme-color" content="#0E1116" media="(max-width: 767px)">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" th:href="@{/manifest.webmanifest}">
@@ -27,5 +28,8 @@
     <link rel="stylesheet" th:href="@{/css/theme.css}">
     <link rel="stylesheet" th:href="@{/css/fitpulse-2.css}">
     <link rel="stylesheet" th:href="@{/css/mobile-app.css}" media="(max-width: 767px)">
+    <link rel="stylesheet" th:href="@{/css/meal-replacement.css}">
+    <link rel="preload" th:href="@{/css/fonts/manrope-cyrillic.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" th:href="@{/css/fitpulse-modern.css}">
     <script th:src="@{/js/mobile-app.js}" th:data-worker-url="@{/service-worker.js}" defer></script>
 </head>

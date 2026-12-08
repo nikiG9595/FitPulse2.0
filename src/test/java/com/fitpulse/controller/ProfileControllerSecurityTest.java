@@ -32,17 +32,45 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
 @WebMvcTest(ProfileController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, com.fitpulse.config.UiText.class})
 class ProfileControllerSecurityTest {
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
+    private com.fitpulse.service.SupportRateLimiter supportRateLimiter;
+
+    @MockitoBean
+    private com.fitpulse.config.AuthReturnNavigation authReturnNavigation;
+
+    @MockitoBean
+    private com.fitpulse.service.GymDirectoryService gymDirectoryService;
+
+    @MockitoBean
+    private com.fitpulse.service.SupportService supportService;
+
+    @MockitoBean(name = "googleLogin")
+    private com.fitpulse.config.GoogleLogin googleLogin;
+
+    @MockitoBean(name = "profilePhotos")
+    private com.fitpulse.service.ProfilePhotos profilePhotos;
+
+    @org.junit.jupiter.api.BeforeEach
+    void redirectGuestsToLogin() throws Exception {
+        when(userService.getCurrentUser()).thenReturn(new User());
+        org.mockito.Mockito.doAnswer(call -> {
+            call.<jakarta.servlet.http.HttpServletResponse>getArgument(1).sendRedirect("http://localhost/login");
+            return null;
+        }).when(authReturnNavigation).beginAuthentication(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @MockitoBean(name = "userServiceImpl")
     private UserService userService;
 
     @MockitoBean private UserRepository userRepository;
     @MockitoBean private FavoriteGymRepository favoriteGymRepository;
     @MockitoBean private ProgressRecordRepository progressRecordRepository;
+    @MockitoBean private com.fitpulse.service.ProfileOverviewService profileOverviewService;
 
     @Test
     void authenticatedUserCanOpenEditProfilePage() throws Exception {
@@ -96,6 +124,7 @@ class ProfileControllerSecurityTest {
         User currentUser = new User();
         currentUser.setRole(com.fitpulse.model.enums.UserRole.MEMBER);
         when(userService.getCurrentUser()).thenReturn(currentUser);
+        when(userService.getCurrentUserProfileUpdateRequest()).thenReturn(profileRequest("member", "member@example.com"));
         mockMvc.perform(get("/profile").with(user("member").roles("MEMBER")))
                 .andExpect(status().isOk()).andExpect(view().name("profile"))
                 .andExpect(model().attribute("user", currentUser));

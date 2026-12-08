@@ -35,3 +35,17 @@ if (avatarMenu) {
         }
     });
 }
+
+// Sign-in and registration forms carry a CSRF token that is valid only for the current session.
+(() => {
+    const form = document.querySelector('form[action$="/login"], form[action$="/register"]');
+    if (!form) return;
+    // iOS may show the page again from memory (back, or reopening the home-screen app): reload it for a fresh token.
+    window.addEventListener('pageshow', event => { if (event.persisted) window.location.reload(); });
+    // Autofill can submit twice; the second post would carry the token the first one already replaced.
+    let sent = false;
+    form.addEventListener('submit', event => {
+        if (sent) { event.preventDefault(); return; }
+        sent = true;
+    });
+})();

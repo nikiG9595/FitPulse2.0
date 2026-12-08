@@ -1,7 +1,7 @@
-<!doctype html><html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/head :: head(#{ui.my.meal.plan})}"></head><body class="page-bg"><div th:replace="~{fragments/nav :: nav}"></div><main class="container page"><a class="back-link" th:href="@{/profile}">[[#{ui.my.profile.2}]]</a><header class="library-header"><div><span class="eyebrow">[[#{ui.personal.space}]]</span><h1>[[#{ui.my.meal.plan}]]</h1></div></header><div class="alert alert-success" th:if="${success}" th:text="${@uiText.label(success)}" role="status"></div>    <aside class="alert alert-warning" th:if="${legacyMealDuplicates>0}">[[#{ui.you.have.more.than.one.personal.copy}]] <strong th:text="${legacyMealDuplicates}"></strong> [[#{ui.original.plans.your.copies.and.edits.are}]]</aside><section id="my-meal-plans" class="personal-plan-section">
+<!doctype html><html lang="bg" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/head :: head(#{ui.my.meal.plan})}"></head><body class="page-bg"><div th:replace="~{fragments/nav :: nav}"></div><main class="container page fp-my-meals"><a class="back-link" th:href="@{/profile}">[[#{ui.my.profile.2}]]</a><header class="library-header"><div><span class="eyebrow">[[#{ui.personal.space}]]</span><h1><span class="fp-desktop-label">[[#{ui.my.meal.plan}]]</span><span class="fp-mobile-only">[[#{mobile.nutrition}]]</span></h1></div></header><div class="alert alert-success" th:if="${success}" th:text="${@uiText.label(success)}" role="status"></div>    <aside class="alert alert-warning legacy-meal-warning" th:if="${legacyMealDuplicates>0}">[[#{ui.you.have.more.than.one.personal.copy}]] <strong th:text="${legacyMealDuplicates}"></strong> [[#{ui.original.plans.your.copies.and.edits.are}]]</aside><section id="my-meal-plans" class="personal-plan-section">
         <div class="section-heading"><h2>[[#{ui.my.meal.plans}]]</h2><a class="link-pulse" th:href="@{/meal-plans}">[[#{ui.browse.the.library}]]</a></div>
         <div class="empty-state fit-card" th:if="${#lists.isEmpty(mealPlans)}"><span class="tool-icon"><svg th:replace="~{fragments/icons :: icon('meal')}"></svg></span><h3>[[#{ui.you.have.not.added.any.meal.plans}]]</h3><p>[[#{ui.choose.a.meal.plan.to.save.a}]]</p><a class="btn btn-pulse" th:href="@{/meal-plans}">[[#{ui.browse.meal.plans}]]</a></div>
-        <article class="fit-card mb-4 personal-meal-editor" th:each="m:${mealPlans}">
+        <article class="fit-card mb-4 personal-meal-editor" th:each="m:${mealPlans}" th:id="|fp-legacy-meal-${m.id}|" th:classappend="${m.weeklyMenu == null ? 'fp-legacy-meal' : ''}">
             <div class="section-heading"><div><span class="eyebrow">[[#{ui.personal.meal.plan}]]</span><h3 class="h4 mb-0" th:text="${@uiText.mealCopyName(m)}"></h3></div></div>
             <p class="text-muted small">[[#{ui.changes.apply.to.your.copy.editing.ingredients}]]</p>
             <a class="btn btn-pulse" th:if="${m.weeklyMenu!=null}" th:href="@{/meal-plans/my/{id}(id=${m.id})}">[[#{ui.open.the.interactive.plan}]]</a><details th:if="${m.weeklyMenu==null}"><summary>[[#{ui.view.and.edit.plan}]]</summary>
@@ -14,4 +14,11 @@
             </details>
 <form class="personal-remove" method="post" th:action="@{/meal-plans/my/{id}/remove(id=${m.id})}" th:data-confirm="#{ui.permanently.delete.this.personal.meal.plan.including}" onsubmit="return confirm(this.dataset.confirm);"><button type="submit" class="btn btn-outline-danger btn-sm">[[#{action.delete}]]</button></form>        </article>
     </section>
-</main><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>
+    <div class="fp-mobile-only fp-intake-host" th:data-intake-url="@{/meal-plans/intake}">
+        <div data-intake-content></div>
+        <p class="fp-intake-note" data-intake-status role="status" hidden>[[#{mobile.intake.error}]]</p>
+        <button type="button" class="btn btn-outline-light" data-intake-retry hidden>[[#{mobile.intake.retry}]]</button>
+    </div>
+<div th:replace="~{fragments/replacement-dialog :: sheet}"></div>
+<dialog th:replace="~{fragments/off-plan :: dialog}"></dialog>
+</main><script th:src="@{/js/meal-replacement.js}" defer></script><script th:src="@{/js/off-plan.js}" defer></script><script th:src="@{/js/daily-intake.js}" defer></script><div th:replace="~{fragments/footer :: footer(false)}"></div></body></html>

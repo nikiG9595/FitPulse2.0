@@ -84,7 +84,7 @@ class GoogleLoginIntegrationTest {
                 .andExpect(redirectedUrl("/register/google?googleTerms"));
         mvc.perform(post("/register/google").session(session)
                         .param("termsAccepted", "true").param("termsVersion", LegalTerms.VERSION).param("signupId", signupId))
-                .andExpect(status().isForbidden());
+                .andExpect(redirectedUrl("/login?expired"));
         mvc.perform(post("/register/google").session(session).with(csrf())
                         .param("termsAccepted", "true").param("termsVersion", LegalTerms.VERSION)
                         .param("signupId", "stale"))
@@ -134,7 +134,7 @@ class GoogleLoginIntegrationTest {
         assertThat(users.findByGoogleSubject("admin-subject")).isEmpty();
 
         mvc.perform(post("/profile/google").with(user(admin.getUsername()).roles("ADMIN")))
-                .andExpect(status().isForbidden());
+                .andExpect(redirectedUrl("/"));
         var link = mvc.perform(post("/profile/google").with(csrf()).with(user(admin.getUsername()).roles("ADMIN")))
                 .andExpect(status().is3xxRedirection()).andReturn();
         prepareCallback(link);

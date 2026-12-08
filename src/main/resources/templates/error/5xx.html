@@ -1,0 +1,3 @@
+<!doctype html>
+<!--/* Every 5xx status (500, 502, 503 ...). */-->
+<html th:replace="~{error/page :: page(${status}, #{error.500.title}, #{error.500.text})}" xmlns:th="http://www.thymeleaf.org"></html>
